@@ -157,6 +157,11 @@ onBeforeUnmount(() => {
         </div>
 
         <div class="space-y-2 border-t border-line pt-4">
+          <div class="flex items-center justify-between px-1 pb-1">
+            <span class="type-meta">Connect</span>
+            <Social />
+          </div>
+
           <button
             type="button"
             class="w-full h-12 px-4 rounded-xl border border-line bg-surface-sunken/70 hover:bg-surface-sunken flex items-center justify-between text-sm font-medium text-ink transition-colors cursor-pointer active:scale-[0.98]"

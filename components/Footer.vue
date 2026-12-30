@@ -8,7 +8,9 @@ const hasDetailBar = computed(() => /^\/(posts|projects)\/[^/]+/.test(route.path
   <footer
     :class="[
       'border-t border-line/80 bg-canvas mt-16 sm:mt-20',
-      hasDetailBar ? 'pb-40 sm:pb-0' : 'pb-24 sm:pb-0',
+      hasDetailBar
+        ? 'pb-[calc(10.5rem+env(safe-area-inset-bottom))] sm:pb-0'
+        : 'pb-[calc(6.5rem+env(safe-area-inset-bottom))] sm:pb-0',
     ]"
   >
     <div class="ds-container py-8 sm:py-10">
