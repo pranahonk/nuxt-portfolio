@@ -21,7 +21,7 @@ async function fetchDevToContent(url: string, timeoutMs: number): Promise<Enrich
     const data = await res.json()
     if (!data.body_html || (data.body_html as string).replace(/<[^>]+>/g, '').trim().length < 200) return null
     return {
-      content: sanitizeRemoteHtml(data.body_html as string),
+      content: sanitizeRemoteHtml(data.body_html as string, url),
       thumbnail: (data.cover_image || data.social_image || '') as string,
       excerpt: (data.description || '') as string,
     }
@@ -44,7 +44,7 @@ async function fetchReadabilityContent(url: string, timeoutMs: number): Promise<
     const article = reader.parse()
     if (!article?.content || article.content.replace(/<[^>]+>/g, '').trim().length < 200) return null
     return {
-      content: sanitizeRemoteHtml(article.content),
+      content: sanitizeRemoteHtml(article.content, url),
       thumbnail: '',
       excerpt: article.excerpt || '',
     }

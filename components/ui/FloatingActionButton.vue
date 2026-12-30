@@ -6,6 +6,11 @@ const menuOpen = ref(false)
 const sheetOpen = ref(false)
 const showTopBtn = ref(false)
 
+// Detail pages render their own mobile bottom thumb-zone action bar
+const hasDetailBottomBar = computed(() =>
+  /^\/(posts|projects)\/[^/]+/.test(route.path)
+)
+
 function handleScroll() {
   if (!import.meta.client) return
   showTopBtn.value = window.scrollY > 360
@@ -54,8 +59,13 @@ onBeforeUnmount(() => {
       />
     </Transition>
 
-    <!-- Speed-Dial Floating Action Button (Right Thumb Zone) -->
-    <div class="fixed bottom-[94px] right-4 sm:bottom-6 sm:right-6 z-40 flex flex-col items-end gap-2.5">
+    <!-- Speed-Dial Floating Action Button (Right Thumb Zone; hidden on mobile detail pages that have their own action bar) -->
+    <div
+      :class="[
+        'fixed bottom-[94px] right-4 sm:bottom-6 sm:right-6 z-40 flex-col items-end gap-2.5',
+        hasDetailBottomBar ? 'hidden sm:flex' : 'flex',
+      ]"
+    >
       <TransitionGroup name="fab-item">
         <button
           v-if="menuOpen"

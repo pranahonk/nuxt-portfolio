@@ -262,7 +262,7 @@ useHead({
     </div>
 
     <!-- Mobile Thumb-Zone Action Bar (above MobileTabBar) -->
-    <div class="sm:hidden fixed bottom-[76px] left-3 right-3 z-30 pointer-events-none">
+    <div class="sm:hidden fixed bottom-[calc(86px+env(safe-area-inset-bottom))] left-3 right-3 z-30 pointer-events-none">
       <div class="pointer-events-auto mx-auto max-w-md flex items-center gap-2 p-1.5 rounded-2xl border border-line-strong/80 bg-surface/92 backdrop-blur-xl shadow-dock">
         <NuxtLink to="/projects" class="ds-btn-secondary h-11 min-h-[44px] px-3.5 text-xs shrink-0">
           ← Back

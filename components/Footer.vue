@@ -1,9 +1,16 @@
 <script setup lang="ts">
 const config = useRuntimeConfig()
+const route = useRoute()
+const hasDetailBar = computed(() => /^\/(posts|projects)\/[^/]+/.test(route.path))
 </script>
 
 <template>
-  <footer class="border-t border-line/80 bg-canvas mt-16 sm:mt-20">
+  <footer
+    :class="[
+      'border-t border-line/80 bg-canvas mt-16 sm:mt-20',
+      hasDetailBar ? 'pb-40 sm:pb-0' : 'pb-24 sm:pb-0',
+    ]"
+  >
     <div class="ds-container py-8 sm:py-10">
       <div class="flex flex-col sm:flex-row items-center justify-between gap-6">
         <div class="flex flex-col items-center sm:items-start gap-1.5 text-center sm:text-left">

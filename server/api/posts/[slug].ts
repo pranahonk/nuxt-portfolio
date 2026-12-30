@@ -4,7 +4,7 @@ import type { H3Event } from 'h3'
 import { generateSlug } from '../../utils/slug'
 import { getCachedPost, setCachedPost } from '../../utils/post-store'
 import { fetchContentFromUrl } from '../../utils/content-fetcher'
-import { buildSafeSourceLink, getNotionCoverUrl, isSafeRemoteUrl } from '../../utils/content-security'
+import { buildSafeSourceLink, getNotionCoverUrl, isSafeRemoteUrl, normalizeCachedRemoteHtml } from '../../utils/content-security'
 import { buildHashVerification } from '../../utils/article-blocks'
 
 const ARTICLES_DIR = join(process.cwd(), 'server/data/articles')
@@ -67,7 +67,7 @@ function toResponse(post: {
   const response: Record<string, unknown> = {
     slug: post.slug,
     title: post.title,
-    content: post.content,
+    content: normalizeCachedRemoteHtml(post.content),
     description: post.excerpt,
     created_at: post.created_at,
     updated_at: post.created_at,

@@ -44,7 +44,7 @@ async function copyShareLink() {
   window.setTimeout(() => { copied.value = false }, 1800)
 }
 
-// Handle broken images in post content
+// Handle broken images in post content (also strip failing <picture><source> overrides)
 const setupContentImageHandlers = () => {
   const contentEl = document.querySelector('.prose')
   if (contentEl) {
@@ -53,6 +53,10 @@ const setupContentImageHandlers = () => {
       img.onerror = () => {
         // Missing evidence must not be replaced with an unrelated logo.
         if (img.dataset.researchEvidence === 'true') return
+        const picture = img.closest('picture')
+        if (picture) {
+          picture.querySelectorAll('source').forEach(src => src.remove())
+        }
         img.src = '/logo.png'
         img.classList.add('image-fallback')
       }
@@ -238,8 +242,8 @@ const handleImageError = (event: Event) => {
       </footer>
     </article>
 
-    <!-- Mobile Thumb-Zone Action Bar -->
-    <div v-if="post" class="sm:hidden fixed bottom-[76px] left-3 right-3 z-30 pointer-events-none">
+    <!-- Mobile Thumb-Zone Action Bar (spaced cleanly above MobileTabBar) -->
+    <div v-if="post" class="sm:hidden fixed bottom-[calc(86px+env(safe-area-inset-bottom))] left-3 right-3 z-30 pointer-events-none">
       <div class="pointer-events-auto mx-auto max-w-md flex items-center justify-between gap-2 p-1.5 rounded-2xl border border-line-strong/80 bg-surface/92 backdrop-blur-xl shadow-dock">
         <a href="/posts" class="ds-btn-secondary h-11 min-h-[44px] px-3.5 text-xs" @click.prevent="goBack">
           ← Back
@@ -272,7 +276,13 @@ const handleImageError = (event: Event) => {
 <style>
 .prose img {
   border-radius: 0.75rem;
+  max-width: 100%;
+  height: auto;
   background-color: rgb(var(--color-surface-sunken));
+}
+.prose picture {
+  display: block;
+  max-width: 100%;
 }
 .prose img.image-fallback { object-fit: contain; padding: 2rem; }
 .prose { min-width: 0; overflow-wrap: anywhere; }

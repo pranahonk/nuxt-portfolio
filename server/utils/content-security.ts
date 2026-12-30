@@ -26,8 +26,73 @@ function stripUnsafeSchemes(html: string): string {
     .replace(/(?:javascript:|data:text\/html|vbscript:)/gi, '')
 }
 
-export function sanitizeRemoteHtml(html: string): string {
-  return stripUnsafeSchemes(stripDangerousAttributes(stripDangerousElements(html)))
+function resolveSingleUrl(rawUrl: string, baseUrl: string): string {
+  const trimmed = rawUrl.trim()
+  if (
+    !trimmed ||
+    trimmed.startsWith('#') ||
+    trimmed.startsWith('mailto:') ||
+    trimmed.startsWith('tel:') ||
+    /^(?:https?:)?\/\//i.test(trimmed)
+  ) {
+    return trimmed
+  }
+  try {
+    const resolved = new URL(trimmed, baseUrl)
+    if (resolved.protocol !== 'https:' && resolved.protocol !== 'http:') return '#'
+    return resolved.toString()
+  } catch {
+    return trimmed
+  }
+}
+
+function resolveSrcset(value: string, baseUrl: string): string {
+  return value
+    .split(',')
+    .map((entry) => {
+      const part = entry.trim()
+      if (!part) return ''
+      const match = part.match(/^(\S+)(\s+.*)?$/)
+      if (!match) return part
+      const resolved = resolveSingleUrl(match[1], baseUrl)
+      return match[2] ? `${resolved}${match[2]}` : resolved
+    })
+    .filter(Boolean)
+    .join(', ')
+}
+
+export function resolveRelativeUrls(html: string, baseUrl: string): string {
+  if (!baseUrl || !isSafeRemoteUrl(baseUrl)) return html
+  return html
+    .replace(/\b(src|href)\s*=\s*("([^"]*)"|'([^']*)')/gi, (_m, attr, _q, dq, sq) => {
+      const value = dq ?? sq ?? ''
+      const resolved = resolveSingleUrl(value, baseUrl)
+      return `${attr}="${escapeHtml(resolved)}"`
+    })
+    .replace(/\bsrcset\s*=\s*("([^"]*)"|'([^']*)')/gi, (_m, _q, dq, sq) => {
+      const value = dq ?? sq ?? ''
+      const resolved = resolveSrcset(value, baseUrl)
+      return `srcset="${escapeHtml(resolved)}"`
+    })
+}
+
+export function extractSourceLinkUrl(html: string): string {
+  const match = html.match(/<a\s[^>]*href="(https?:\/\/[^"]+)"[^>]*>(?:[^<]*Read original article)<\/a>/i)
+  return match?.[1] ?? ''
+}
+
+export function normalizeCachedRemoteHtml(html: string): string {
+  const sourceUrl = extractSourceLinkUrl(html)
+  let out = html.replace(/>🔗\s*Read original article<\/a>/gi, '>Read original article ↗</a>')
+  if (sourceUrl && isSafeRemoteUrl(sourceUrl)) {
+    out = resolveRelativeUrls(out, sourceUrl)
+  }
+  return out
+}
+
+export function sanitizeRemoteHtml(html: string, baseUrl?: string): string {
+  const sanitized = stripUnsafeSchemes(stripDangerousAttributes(stripDangerousElements(html)))
+  return baseUrl ? resolveRelativeUrls(sanitized, baseUrl) : sanitized
 }
 
 export function isSafeRemoteUrl(value: string): boolean {
@@ -52,7 +117,7 @@ export function isSafeRemoteUrl(value: string): boolean {
 export function buildSafeSourceLink(url: string): string {
   if (!isSafeRemoteUrl(url)) return ''
   const safeUrl = escapeHtml(url)
-  return `<p><a href="${safeUrl}" target="_blank" rel="noopener noreferrer">🔗 Read original article</a></p>\n`
+  return `<p><a href="${safeUrl}" target="_blank" rel="noopener noreferrer">Read original article ↗</a></p>\n`
 }
 
 export function getNotionCoverUrl(page: { cover?: { external?: { url?: string }; file?: { url?: string } } | null }): string {
