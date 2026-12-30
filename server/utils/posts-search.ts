@@ -10,6 +10,18 @@ export interface PostSearchOptions {
   limit: number
 }
 
+export function parsePostSearchQuery(query: Record<string, unknown>): PostSearchOptions {
+  const rawPage = Number.parseInt(String(query.page ?? '1'), 10)
+  const rawLimit = Number.parseInt(String(query.limit ?? '12'), 10)
+  return {
+    q: String(query.q ?? '').slice(0, 100),
+    tag: String(query.tag ?? '').slice(0, 80),
+    sort: query.sort === 'oldest' || query.sort === 'score' ? query.sort : 'newest',
+    page: Number.isInteger(rawPage) && rawPage > 0 ? rawPage : 1,
+    limit: Number.isInteger(rawLimit) && rawLimit > 0 ? Math.min(rawLimit, 50) : 12,
+  }
+}
+
 function scoreOf(post: PostSummary): number {
   const match = post.description.match(/HN score:\s*(\d+)/i)
   return match ? Number(match[1]) : -1

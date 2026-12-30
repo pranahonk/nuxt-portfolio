@@ -62,6 +62,9 @@ const total = ref<number | null>(initialData.value?.total ?? null)
 const hasMore = ref(initialData.value?.hasMore ?? false)
 const isLoadingMore = ref(false)
 const loadMoreError = ref(false)
+const remoteSearch = ref<PostsResponse | null>(null)
+const remoteSearchFailed = ref(false)
+let searchRequestId = 0
 
 // Interactive UX state
 const searchQuery = ref('')
@@ -281,6 +284,8 @@ function selectTag(tag: string) {
 }
 
 const filteredPosts = computed(() => {
+  if (remoteSearch.value && !remoteSearchFailed.value) return remoteSearch.value.posts
+
   const q = searchQuery.value.trim().toLowerCase()
   let list = posts.value.filter((post) => {
     if (activeTag.value === 'saved') {
@@ -322,6 +327,43 @@ const showFeatured = computed(() =>
 const featuredPost = computed(() => showFeatured.value ? filteredPosts.value[0] : null)
 const remainingPosts = computed(() => showFeatured.value ? filteredPosts.value.slice(1) : filteredPosts.value)
 
+const hasRemoteSearch = computed(() =>
+  Boolean(searchQuery.value.trim()) || (activeTag.value !== 'all' && activeTag.value !== 'saved') || sortMode.value !== 'newest',
+)
+
+async function searchServer() {
+  if (!hasRemoteSearch.value) {
+    remoteSearch.value = null
+    remoteSearchFailed.value = false
+    page.value = 1
+    hasMore.value = initialData.value?.hasMore ?? false
+    return
+  }
+
+  const requestId = ++searchRequestId
+  remoteSearchFailed.value = false
+  remoteSearch.value = null
+  try {
+    const params = new URLSearchParams({
+      q: searchQuery.value.trim(),
+      tag: activeTag.value === 'all' || activeTag.value === 'saved' ? '' : activeTag.value,
+      sort: sortMode.value,
+      page: '1',
+      limit: String(PAGE_SIZE),
+    })
+    const result = await $fetch<PostsResponse>(`/api/posts/search?${params}`)
+    if (requestId !== searchRequestId) return
+    remoteSearch.value = result
+    page.value = 1
+    total.value = result.total
+    hasMore.value = result.hasMore
+  } catch {
+    if (requestId === searchRequestId) remoteSearchFailed.value = true
+  }
+}
+
+watch([searchQuery, activeTag, sortMode], searchServer)
+
 const latestPostAge = computed(() => {
   if (!posts.value.length) return null
   const latest = posts.value[0].created_at
@@ -356,7 +398,24 @@ async function loadMore() {
   loadMoreError.value = false
   const nextPage = page.value + 1
   try {
-    const res = await $fetch<PostsResponse>(`/api/posts?page=${nextPage}&limit=${PAGE_SIZE}`)
+    const endpoint = hasRemoteSearch.value ? '/api/posts/search' : '/api/posts'
+    const params = new URLSearchParams({ page: String(nextPage), limit: String(PAGE_SIZE) })
+    if (hasRemoteSearch.value) {
+      params.set('q', searchQuery.value.trim())
+      params.set('tag', activeTag.value === 'all' || activeTag.value === 'saved' ? '' : activeTag.value)
+      params.set('sort', sortMode.value)
+    }
+    const res = await $fetch<PostsResponse>(`${endpoint}?${params}`)
+    if (hasRemoteSearch.value) {
+      remoteSearch.value = {
+        ...res,
+        posts: [...(remoteSearch.value?.posts ?? []), ...res.posts],
+      }
+      page.value = nextPage
+      total.value = res.total
+      hasMore.value = res.hasMore
+      return
+    }
     const existing = new Set(posts.value.map(p => p.slug))
     const uniqueNew = res.posts.filter(p => !existing.has(p.slug))
     posts.value = [...posts.value, ...uniqueNew]
@@ -394,7 +453,7 @@ onActivated(async () => {
 useIntersectionObserver(
   sentinel,
   ([entry]) => {
-    if (entry?.isIntersecting && hasMore.value && !isLoadingMore.value && !searchQuery.value.trim()) {
+    if (entry?.isIntersecting && hasMore.value && !isLoadingMore.value) {
       loadMore()
     }
   },

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import jitiFactory from 'jiti'
 
 const jiti = jitiFactory(import.meta.url)
-const { searchPosts } = await jiti('../server/utils/posts-search.ts')
+const { parsePostSearchQuery, searchPosts } = await jiti('../server/utils/posts-search.ts')
 
 const posts = [
   {
@@ -40,4 +40,17 @@ test('supports oldest-first pagination', () => {
   const result = searchPosts(posts, { sort: 'oldest', page: 1, limit: 1 })
   assert.equal(result.posts[0].slug, 'javascript-basics')
   assert.equal(result.hasMore, true)
+})
+
+test('returns an empty page when no posts match', () => {
+  const result = searchPosts(posts, { q: 'does-not-exist', page: 1, limit: 12 })
+  assert.deepEqual(result.posts, [])
+  assert.equal(result.total, 0)
+  assert.equal(result.hasMore, false)
+})
+
+test('normalizes invalid search parameters to safe defaults', () => {
+  assert.deepEqual(parsePostSearchQuery({ page: 'nope', limit: '0', sort: 'random' }), {
+    q: '', tag: '', sort: 'newest', page: 1, limit: 12,
+  })
 })

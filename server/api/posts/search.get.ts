@@ -1,6 +1,6 @@
 import { fetchNotionListing } from '../../utils/notion-listing'
 import { getPostListing, setPostListing, type PostSummary } from '../../utils/post-store'
-import { searchPosts, type PostSearchSort } from '../../utils/posts-search'
+import { parsePostSearchQuery, searchPosts } from '../../utils/posts-search'
 
 const LISTING_TTL_SECONDS = 300
 
@@ -44,16 +44,5 @@ export default defineEventHandler(async (event) => {
   })
 
   const query = getQuery(event)
-  const rawPage = Number.parseInt(String(query.page ?? '1'), 10)
-  const rawLimit = Number.parseInt(String(query.limit ?? '12'), 10)
-  const page = Number.isInteger(rawPage) && rawPage > 0 ? rawPage : 1
-  const limit = Number.isInteger(rawLimit) && rawLimit > 0 ? Math.min(rawLimit, 50) : 12
-  const q = String(query.q ?? '').slice(0, 100)
-  const tag = String(query.tag ?? '').slice(0, 80)
-  const requestedSort = String(query.sort ?? 'newest')
-  const sort: PostSearchSort = requestedSort === 'oldest' || requestedSort === 'score'
-    ? requestedSort
-    : 'newest'
-
-  return searchPosts(await getListing(), { q, tag, sort, page, limit })
+  return searchPosts(await getListing(), parsePostSearchQuery(query))
 })
