@@ -15,6 +15,25 @@ jobs:
     timeout-minutes: 5
 
     steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Install Rust
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Cache Rust dependencies
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            rust/news-sync/target
+          key: ${{ runner.os }}-cargo-${{ hashFiles('rust/news-sync/Cargo.lock') }}
+          restore-keys: ${{ runner.os }}-cargo-
+
+      - name: Run Rust news sync in dry-run mode
+        run: cargo run --manifest-path rust/news-sync/Cargo.toml --release -- sync --dry-run --max-runtime-seconds 18
+
       - name: Trigger news sync
         run: |
           STATUS=$(curl -s -o /tmp/resp.json -w "%{http_code}" \
