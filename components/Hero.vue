@@ -1,70 +1,105 @@
-<script setup lang='ts'>
+<script setup lang="ts">
 import avatar from '~/assets/image/avatar-transparent.png'
 
-const config = useRuntimeConfig();
+const config = useRuntimeConfig()
 </script>
 
 <template>
-  <div class="py-12 px-4 sm:px-8 text-center text-gray-700 dark:text-gray-200">
-    <div class="max-w-2xl mx-auto">
-      <!-- Avatar -->
-      <div class="flex justify-center mb-6">
-        <img
-          class="rounded-full h-40 w-40 sm:h-48 sm:w-48 md:h-56 md:w-56 ring-4 ring-primary/20 shadow-lg object-cover"
-          :src="avatar"
-          alt="Avatar"
-          width="224"
-          height="224"
-          loading="lazy"
-        />
+  <section class="pt-10 pb-12 sm:pt-16 sm:pb-16">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
+      <!-- Copy Column -->
+      <div class="lg:col-span-7 order-2 lg:order-1 text-center lg:text-left">
+        <div class="ds-reveal inline-flex mb-5" style="--stagger: 0ms">
+          <span class="ds-eyebrow-pill">
+            <span class="h-2 w-2 rounded-full bg-success" aria-hidden="true" />
+            Software Engineer · Indonesia
+          </span>
+        </div>
+
+        <h1 class="ds-reveal type-display mb-4" style="--stagger: 50ms">
+          Hey, I’m
+          <span class="ds-accent-gradient-text">{{ config.public.devName || 'Prana Wijaya' }}</span>
+        </h1>
+
+        <p class="ds-reveal type-h2 text-ink-secondary font-medium mb-4" style="--stagger: 100ms">
+          {{ (config.public.devRole || 'Full-Stack Developer').trim() }}
+        </p>
+
+        <p class="ds-reveal type-lead max-w-xl mx-auto lg:mx-0 mb-7" style="--stagger: 145ms">
+          {{ config.public.devDescription || 'Building thoughtful web, mobile, and automation products with modern engineering craft.' }}
+        </p>
+
+        <!-- Rolling proof stats -->
+        <div class="ds-reveal flex flex-wrap items-center justify-center lg:justify-start gap-x-6 gap-y-2 mb-7 type-meta" style="--stagger: 170ms">
+          <span class="inline-flex items-baseline gap-1 text-ink">
+            <strong class="text-base font-bold font-mono"><PostsRollingNumber :value="6" suffix="+" :roll-on-mount="true" /></strong>
+            <span class="text-ink-muted">yrs shipping</span>
+          </span>
+          <span aria-hidden="true" class="text-line-strong">·</span>
+          <span class="inline-flex items-baseline gap-1 text-ink">
+            <strong class="text-base font-bold font-mono"><PostsRollingNumber :value="24" :roll-on-mount="true" /></strong>
+            <span class="text-ink-muted">projects built</span>
+          </span>
+          <span aria-hidden="true" class="text-line-strong">·</span>
+          <span class="text-ink-muted">Web, Mobile &amp; AI</span>
+        </div>
+
+        <!-- Primary Thumb-Friendly CTAs -->
+        <div class="ds-reveal flex flex-col sm:flex-row items-stretch sm:items-center justify-center lg:justify-start gap-3 mb-7" style="--stagger: 200ms">
+          <NuxtLink to="/projects" class="ds-btn-primary group">
+            Explore projects
+            <svg class="w-4 h-4 ds-arrow-nudge" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M7 17L17 7" />
+              <path d="M7 7h10v10" />
+            </svg>
+          </NuxtLink>
+
+          <NuxtLink to="/posts" class="ds-btn-secondary">
+            Read dispatches
+          </NuxtLink>
+        </div>
+
+        <div class="ds-reveal flex justify-center lg:justify-start" style="--stagger: 240ms">
+          <Social />
+        </div>
       </div>
 
-      <!-- Name -->
-      <h1 class="text-2xl sm:text-3xl lg:text-4xl font-semibold mb-2">
-        <span class="font-normal dark:text-gray-300">Hey, I am </span>
-        {{ config.public.devName }}
-      </h1>
-
-      <!-- Role with typewriter -->
-      <h2 class="flex flex-wrap items-center justify-center gap-2 font-bold text-primary dark:text-primary text-xl sm:text-2xl md:text-3xl lg:text-4xl mb-4">
-        <span class="typewriter">{{ config.public.devRole.trim() }}</span>
-      </h2>
-
-      <!-- Description -->
-      <p class="text-base sm:text-lg lg:text-xl font-semibold text-gray-600 dark:text-gray-300 mb-5">
-        {{ config.public.devDescription }}
-      </p>
-
-      <!-- Social links -->
-      <div class="flex justify-center mb-2">
-        <Social />
+      <!-- Avatar Column (GSAP ScrollTrigger parallax target) -->
+      <div
+        data-gsap="hero-media"
+        class="lg:col-span-5 order-1 lg:order-2 flex justify-center lg:justify-end ds-reveal will-change-transform"
+        style="--stagger: 80ms"
+      >
+        <div class="relative group hero-float">
+          <div
+            class="absolute -inset-3 rounded-full bg-gradient-to-tr from-indigo-500/20 via-violet-500/15 to-sky-400/20 blur-xl opacity-80 group-hover:opacity-100 transition-opacity duration-500"
+            aria-hidden="true"
+          />
+          <div class="relative rounded-full p-1.5 bg-surface border border-line shadow-card">
+            <img
+              class="rounded-full h-36 w-36 sm:h-48 sm:w-48 lg:h-60 lg:w-60 object-cover transition-transform duration-500 ease-spring group-hover:scale-[1.03]"
+              :src="avatar"
+              :alt="config.public.devName || 'Prana Wijaya'"
+              width="240"
+              height="240"
+              loading="eager"
+            />
+          </div>
+        </div>
       </div>
-
-      <!-- Tech stack -->
-      <TechStack />
     </div>
-  </div>
+  </section>
 </template>
 
 <style scoped>
-.typewriter {
-  display: inline-block;
-  overflow: hidden;
-  white-space: nowrap;
-  border-right: 3px solid currentColor;
-  vertical-align: middle;
-  width: 0;
-  animation:
-    typing 2s steps(17, end) 0.5s forwards,
-    blink 0.75s step-end infinite;
+.hero-float {
+  animation: hero-bob 6s ease-in-out infinite;
 }
-
-@keyframes typing {
-  from { width: 0 }
-  to   { width: 17ch }
+@keyframes hero-bob {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-8px); }
 }
-
-@keyframes blink {
-  50% { border-color: transparent }
+@media (prefers-reduced-motion: reduce) {
+  .hero-float { animation: none; }
 }
 </style>

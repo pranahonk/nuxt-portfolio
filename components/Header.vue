@@ -1,209 +1,103 @@
 <script setup lang="ts">
 import avatarSrc from '~/assets/image/avatar-transparent.png'
 
-const mobileMenuOpen = ref(false)
+const route = useRoute()
+const isScrolled = ref(false)
+const scrollProgress = ref(0)
 
-const toggleMobileMenu = () => {
-  mobileMenuOpen.value = !mobileMenuOpen.value
+const navItems = [
+  { label: 'Home', to: '/' },
+  { label: 'Posts', to: '/posts' },
+  { label: 'Projects', to: '/projects' },
+  { label: 'About', to: '/about' },
+]
+
+function isActive(to: string) {
+  if (to === '/') return route.path === '/'
+  return route.path === to || route.path.startsWith(`${to}/`)
 }
 
-const closeMobileMenu = () => {
-  mobileMenuOpen.value = false
+function handleScroll() {
+  if (!import.meta.client) return
+  isScrolled.value = window.scrollY > 18
+  const max = document.documentElement.scrollHeight - window.innerHeight
+  scrollProgress.value = max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0
 }
+
+onMounted(() => {
+  window.addEventListener('scroll', handleScroll, { passive: true })
+  handleScroll()
+})
+
+onBeforeUnmount(() => {
+  if (import.meta.client) window.removeEventListener('scroll', handleScroll)
+})
 </script>
 
 <template>
-  <div class="dark:bg-gray-900">
-    <div class="wrapper">
-      <nav class="py-4 sm:py-6 px-4 sm:px-6">
-        <div class="flex justify-between items-center">
-          <div class="logo flex-shrink-0">
-            <nuxt-link to="/" class="block">
-              <img
-                class="h-10 w-10 sm:h-12 sm:w-12 rounded-full object-cover"
-                :src="avatarSrc"
-                alt="Logo"
-                width="48"
-                height="48"
-              />
-            </nuxt-link>
+  <header
+    :class="[
+      'sticky top-0 z-40 w-full transition-all duration-300',
+      isScrolled
+        ? 'border-b border-line-strong/80 bg-canvas/90 backdrop-blur-2xl shadow-sm'
+        : 'border-b border-line/50 bg-canvas/70 backdrop-blur-xl',
+    ]"
+  >
+    <!-- Global Scroll Progress Hairline -->
+    <div
+      class="absolute top-0 left-0 right-0 h-[2px] pointer-events-none origin-left bg-gradient-to-r from-indigo-500 via-violet-500 to-emerald-400"
+      :style="{ transform: `scaleX(${scrollProgress})` }"
+      aria-hidden="true"
+    />
+
+    <div class="ds-container">
+      <nav
+        aria-label="Primary navigation"
+        :class="[
+          'flex items-center justify-between transition-all duration-300',
+          isScrolled ? 'h-14 sm:h-16' : 'h-16 sm:h-[72px]',
+        ]"
+      >
+        <!-- Brand / Logo -->
+        <NuxtLink
+          to="/"
+          class="group inline-flex items-center gap-3 rounded-full pr-2 py-1 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+          aria-label="Prana Wijaya Home"
+        >
+          <img
+            class="h-9 w-9 sm:h-10 sm:w-10 rounded-full object-cover ring-2 ring-line group-hover:ring-accent/50 transition-all duration-300 group-hover:scale-105"
+            :src="avatarSrc"
+            alt=""
+            width="40"
+            height="40"
+          />
+          <span class="font-semibold text-sm sm:text-[15px] tracking-tight text-ink group-hover:text-accent transition-colors">
+            pwijaya<span class="text-ink-muted font-mono font-normal">.com</span>
+          </span>
+        </NuxtLink>
+
+        <!-- Right Controls -->
+        <div class="flex items-center gap-2 sm:gap-3">
+          <div class="hidden sm:flex items-center gap-1 p-1 rounded-full border border-line/80 bg-surface/80 shadow-sm">
+            <NuxtLink
+              v-for="item in navItems"
+              :key="item.to"
+              :to="item.to"
+              :aria-current="isActive(item.to) ? 'page' : undefined"
+              :class="[
+                'relative px-4 py-1.5 rounded-full text-sm font-medium transition-all duration-200 active:scale-[0.96]',
+                isActive(item.to)
+                  ? 'bg-ink text-canvas shadow-sm'
+                  : 'text-ink-secondary hover:text-ink hover:bg-surface-sunken/80',
+              ]"
+            >
+              {{ item.label }}
+            </NuxtLink>
           </div>
 
-          <div class="flex items-center space-x-2 sm:space-x-4">
-            <!-- Desktop Navigation -->
-            <div class="hidden sm:flex space-x-4">
-              <nuxt-link class="nav-link" to="/">Home</nuxt-link>
-              <nuxt-link class="nav-link" to="/posts">Blog</nuxt-link>
-              <nuxt-link class="nav-link" to="/about">About</nuxt-link>
-              <nuxt-link class="nav-link" to="/projects">Projects</nuxt-link>
-            </div>
-            
-            <!-- Mobile Menu Button -->
-            <button
-              @click="toggleMobileMenu"
-              class="sm:hidden mobile-menu-button"
-              aria-label="Toggle mobile menu"
-            >
-              <svg v-if="!mobileMenuOpen" class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
-              </svg>
-              <svg v-else class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
-              </svg>
-            </button>
-            
-            <ColorSwitcher/>
-          </div>
-        </div>
-        
-        <!-- Mobile Navigation Menu -->
-        <div v-if="mobileMenuOpen" class="sm:hidden">
-          <div class="pt-2 pb-3 space-y-1 bg-white dark:bg-gray-800 border-t border-gray-200 dark:border-gray-700">
-            <nuxt-link 
-              class="mobile-nav-link" 
-              to="/" 
-              @click="closeMobileMenu"
-            >
-              Home
-            </nuxt-link>
-            <nuxt-link 
-              class="mobile-nav-link" 
-              to="/posts" 
-              @click="closeMobileMenu"
-            >
-              Blog
-            </nuxt-link>
-            <nuxt-link 
-              class="mobile-nav-link" 
-              to="/about" 
-              @click="closeMobileMenu"
-            >
-              About
-            </nuxt-link>
-            <nuxt-link 
-              class="mobile-nav-link" 
-              to="/projects" 
-              @click="closeMobileMenu"
-            >
-              Projects
-            </nuxt-link>
-          </div>
+          <ColorSwitcher />
         </div>
       </nav>
     </div>
-  </div>
+  </header>
 </template>
-
-
-<style scoped>
-/* Navigation links */
-.nav-link {
-  font-weight: 500;
-  font-size: 1rem;
-  line-height: 1.5rem;
-  color: #374151;
-  margin: 0 0.5rem;
-  padding: 0.5rem 0.25rem;
-  transition: color 0.2s ease-in-out;
-}
-
-@media (min-width: 640px) {
-  .nav-link {
-    font-size: 1.125rem;
-    line-height: 1.75rem;
-  }
-}
-
-.dark .nav-link {
-  color: #e5e7eb;
-}
-
-.nav-link:hover {
-  color: #2563eb;
-}
-
-.dark .nav-link:hover {
-  color: #60a5fa;
-}
-
-/* Logo container */
-.logo {
-  max-width: 100%;
-  height: auto;
-}
-
-/* Mobile menu button (if added later) */
-.mobile-menu-button {
-  display: none;
-  padding: 0.5rem;
-  border-radius: 0.375rem;
-  color: #6b7280;
-  transition: color 0.2s ease-in-out;
-  outline: 2px solid transparent;
-  outline-offset: 2px;
-}
-
-.mobile-menu-button:hover {
-  color: #4b5563;
-}
-
-.dark .mobile-menu-button {
-  color: #9ca3af;
-}
-
-.dark .mobile-menu-button:hover {
-  color: #d1d5db;
-}
-
-.mobile-menu-button:focus {
-  outline: 2px solid transparent;
-  outline-offset: 2px;
-  --tw-ring-offset-shadow: var(--tw-ring-inset) 0 0 0 var(--tw-ring-offset-width, 0px) var(--tw-ring-offset-color, #fff);
-  --tw-ring-shadow: var(--tw-ring-inset) 0 0 0 calc(2px + var(--tw-ring-offset-width, 0px)) var(--tw-ring-color, #3b82f6);
-  box-shadow: var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow, 0 0 #0000);
-}
-
-@media (max-width: 639px) {
-  .mobile-menu-button {
-    display: block;
-  }
-}
-
-/* Mobile navigation links */
-.mobile-nav-link {
-  display: block;
-  padding: 0.75rem 1rem;
-  font-weight: 500;
-  font-size: 1rem;
-  line-height: 1.5rem;
-  color: #374151;
-  text-decoration: none;
-  transition: all 0.2s ease-in-out;
-}
-
-.mobile-nav-link:hover {
-  color: #2563eb;
-  background-color: #f9fafb;
-}
-
-.dark .mobile-nav-link {
-  color: #e5e7eb;
-}
-
-.dark .mobile-nav-link:hover {
-  color: #60a5fa;
-  background-color: #374151;
-}
-
-.mobile-nav-link.router-link-active {
-  color: #2563eb;
-  background-color: #eff6ff;
-  border-right: 3px solid #2563eb;
-}
-
-.dark .mobile-nav-link.router-link-active {
-  color: #60a5fa;
-  background-color: #1e3a8a;
-  border-right: 3px solid #60a5fa;
-}
-</style>

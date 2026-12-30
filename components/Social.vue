@@ -1,28 +1,40 @@
-<script setup lang='ts'>
-import { useRuntimeConfig } from '#imports' // Import from Nuxt 3 plugin
-
+<script setup lang="ts">
 const config = useRuntimeConfig()
-
 </script>
 
 <template>
-  <div class='wrapper flex flex-wrap text-base text-center m-3 dark:bg-gray-900 text-gray-800 dark:text-gray-200'>
+  <div class="inline-flex items-center gap-1.5">
     <a
-      aria-label='Github'
-      class='social-link hover:text-primary mx-3' :href=config.public.devGithubLink>
-      <IconGithub class='h-6 w-6' />
+      v-if="config.public.devGithubLink"
+      aria-label="GitHub"
+      target="_blank"
+      rel="noopener noreferrer"
+      class="h-11 w-11 rounded-xl inline-flex items-center justify-center border border-transparent text-ink-secondary hover:text-ink hover:bg-surface-sunken hover:border-line active:scale-95 transition-all duration-200"
+      :href="config.public.devGithubLink"
+    >
+      <IconGithub class="h-5 w-5" />
     </a>
 
     <a
-      aria-label='Twitter'
-      class='social-link hover:text-primary mx-3' :href=config.public.devTwitterLink>
-      <IconTwitter class='h-6 w-6' />
+      v-if="config.public.devTwitterLink"
+      aria-label="Twitter"
+      target="_blank"
+      rel="noopener noreferrer"
+      class="h-11 w-11 rounded-xl inline-flex items-center justify-center border border-transparent text-ink-secondary hover:text-ink hover:bg-surface-sunken hover:border-line active:scale-95 transition-all duration-200"
+      :href="config.public.devTwitterLink"
+    >
+      <IconTwitter class="h-5 w-5" />
     </a>
 
     <a
-      aria-label='LinkedIn'
-      class='social-link hover:text-primary mx-3' :href=config.public.devLinkedinLink>
-      <IconLinkedin class='h-6 w-6' />
+      v-if="config.public.devLinkedinLink"
+      aria-label="LinkedIn"
+      target="_blank"
+      rel="noopener noreferrer"
+      class="h-11 w-11 rounded-xl inline-flex items-center justify-center border border-transparent text-ink-secondary hover:text-ink hover:bg-surface-sunken hover:border-line active:scale-95 transition-all duration-200"
+      :href="config.public.devLinkedinLink"
+    >
+      <IconLinkedin class="h-5 w-5" />
     </a>
   </div>
 </template>

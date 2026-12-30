@@ -1,7 +1,12 @@
 <template>
-  <div class="wrapper-small my-5">
-    <div class="privacy-policy">
-      <h1 class="text-3xl font-bold text-gray-900 dark:text-white border-b-2 border-blue-500 pb-4 mb-6">
+  <div class="ds-policy-doc ds-reveal">
+    <div class="mb-6">
+      <NuxtLink to="/" class="ds-btn-ghost px-0 hover:px-2.5">
+        ← Back home
+      </NuxtLink>
+    </div>
+    <article class="ds-card p-6 sm:p-10 privacy-policy">
+      <h1>
         Privacy Policy - Faith: Devotional and Bible
       </h1>
 
@@ -153,7 +158,7 @@
       <footer class="text-center text-gray-500 dark:text-gray-400 text-sm">
         © 2026 Prana Apsara Wijaya. This privacy policy is for Faith: Devotional and Bible (com.faithbible.app).
       </footer>
-    </div>
+    </article>
   </div>
 </template>
 

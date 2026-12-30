@@ -19,7 +19,6 @@
     "@mozilla/readability": "^0.6.0",
     "@netlify/blobs": "^10.7.4",
     "@notionhq/client": "^5.9.0",
-    "linkedom": "^0.18.12",
     "@nuxt/image": "^1.9.0",
     "@tiptap/extension-image": "^3.4.2",
     "@tiptap/extension-link": "^3.4.2",
@@ -31,7 +30,9 @@
     "@tiptap/vue-3": "^3.4.2",
     "@vueuse/nuxt": "^13.9.0",
     "bcryptjs": "^3.0.2",
+    "gsap": "^3.15.1",
     "jsonwebtoken": "^9.0.2",
+    "linkedom": "^0.18.12",
     "notion-client": "^6.15.6",
     "nuxt": "3.16.0",
     "vue3-notion": "^0.1.44"

@@ -1,16 +1,4 @@
-<template>
-  <button
-    type="button"
-    :aria-label="$colorMode.value === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'"
-    class="rounded-full cursor-pointer ml-3 sm:ml-5 p-2 text-gray-900 dark:text-gray-100 bg-gray-100 dark:bg-gray-800 hover:bg-gray-200 dark:hover:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 dark:focus:ring-offset-gray-900 transition-colors"
-    @click="switchTheme"
-  >
-    <IconSun v-if="$colorMode.value === 'light'" class="h-5 w-5" />
-    <IconMoon v-else class="h-5 w-5" />
-  </button>
-</template>
-
-<script setup>
+<script setup lang="ts">
 import IconSun from '~/components/Icon/Sun.vue'
 import IconMoon from '~/components/Icon/Moon.vue'
 
@@ -20,3 +8,15 @@ const switchTheme = () => {
   colorMode.preference = colorMode.value === 'dark' ? 'light' : 'dark'
 }
 </script>
+
+<template>
+  <button
+    type="button"
+    aria-label="Toggle color mode"
+    class="h-10 w-10 sm:h-11 sm:w-11 rounded-full inline-flex items-center justify-center border border-line bg-surface text-ink-secondary hover:text-ink hover:border-line-strong hover:bg-surface-sunken active:scale-95 transition-all duration-200 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+    @click="switchTheme"
+  >
+    <IconSun class="h-[18px] w-[18px] block dark:hidden transition-transform duration-300" aria-hidden="true" />
+    <IconMoon class="h-[18px] w-[18px] hidden dark:block transition-transform duration-300" aria-hidden="true" />
+  </button>
+</template>

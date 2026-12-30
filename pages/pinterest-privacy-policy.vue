@@ -1,7 +1,12 @@
 <template>
-  <main class="wrapper-small my-5">
-    <article class="mx-auto max-w-4xl text-gray-700 dark:text-gray-300">
-      <h1 class="mb-6 border-b-2 border-blue-500 pb-4 text-3xl font-bold text-gray-900 dark:text-white">
+  <main class="ds-policy-doc ds-reveal">
+    <div class="mb-6">
+      <NuxtLink to="/" class="ds-btn-ghost px-0 hover:px-2.5">
+        ← Back home
+      </NuxtLink>
+    </div>
+    <article class="ds-card p-6 sm:p-10 text-ink-secondary">
+      <h1>
         Privacy Policy — pwijaya Visual UI Publisher
       </h1>
       <p class="mb-8 italic">Last updated: October 25, 2026</p>

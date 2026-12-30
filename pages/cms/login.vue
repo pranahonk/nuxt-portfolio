@@ -1,44 +1,39 @@
 <template>
-  <div class="min-h-screen flex items-center justify-center bg-gray-50 dark:bg-gray-900 py-12 px-4 sm:px-6 lg:px-8">
-    <div class="max-w-md w-full space-y-8">
-      <div>
-        <h2 class="mt-6 text-center text-3xl font-extrabold text-gray-900 dark:text-white">
-          CMS Login
-        </h2>
-        <p class="mt-2 text-center text-sm text-gray-600 dark:text-gray-400">
+  <div class="min-h-screen flex items-center justify-center bg-canvas text-ink py-12 px-4 sm:px-6 lg:px-8">
+    <div class="ds-card ds-reveal max-w-md w-full p-6 sm:p-8 space-y-6">
+      <div class="text-center">
+        <p class="type-eyebrow mb-2">Admin</p>
+        <h1 class="type-h2">CMS Login</h1>
+        <p class="type-meta mt-2">
           Access your content management system
         </p>
       </div>
-      <form class="mt-8 space-y-6" @submit.prevent="handleLogin">
-        <div class="rounded-md shadow-sm -space-y-px">
-          <div>
-            <label for="password" class="sr-only">Password</label>
-            <input
-              id="password"
-              v-model="password"
-              name="password"
-              type="password"
-              autocomplete="current-password"
-              required
-              class="appearance-none rounded-md relative block w-full px-3 py-2 border border-gray-300 dark:border-gray-600 placeholder-gray-500 dark:placeholder-gray-400 text-gray-900 dark:text-white bg-white dark:bg-gray-800 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 focus:z-10 sm:text-sm"
-              placeholder="Enter CMS password"
-            >
-          </div>
+      <form class="space-y-4" @submit.prevent="handleLogin">
+        <div>
+          <label for="password" class="sr-only">Password</label>
+          <input
+            id="password"
+            v-model="password"
+            name="password"
+            type="password"
+            autocomplete="current-password"
+            required
+            class="w-full h-11 px-3.5 rounded-xl border border-line-strong bg-surface-sunken/70 text-ink placeholder-ink-muted text-sm focus:outline-none focus:border-accent focus:ring-2 focus:ring-accent/20 transition-all"
+            placeholder="Enter CMS password"
+          >
         </div>
 
-        <div v-if="error" class="text-red-600 dark:text-red-400 text-sm text-center">
+        <div v-if="error" class="rounded-xl border border-danger/30 bg-danger/10 text-danger px-3 py-2 text-xs font-mono text-center">
           {{ error }}
         </div>
 
-        <div>
-          <button
-            type="submit"
-            :disabled="loading"
-            class="group relative w-full flex justify-center py-2 px-4 border border-transparent text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 disabled:opacity-50 disabled:cursor-not-allowed"
-          >
-            {{ loading ? 'Logging in...' : 'Sign in' }}
-          </button>
-        </div>
+        <button
+          type="submit"
+          :disabled="loading"
+          class="ds-btn-primary w-full disabled:opacity-50 disabled:cursor-not-allowed"
+        >
+          {{ loading ? 'Logging in...' : 'Sign in' }}
+        </button>
       </form>
     </div>
   </div>

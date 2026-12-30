@@ -1,368 +1,363 @@
-<template>
-  <div class="wrapper-small">
-    <!-- Loading State -->
-    <div v-if="pending" class="py-16">
-      <div class="text-center">
-        <div class="animate-spin rounded-full h-32 w-32 border-b-2 border-purple-600 mx-auto mb-4"></div>
-        <p class="text-gray-600 dark:text-gray-300">Loading project details...</p>
-      </div>
-    </div>
-
-    <!-- Project Content -->
-    <div v-else-if="project" class="py-16">
-
-
-      <!-- Project Hero Section -->
-      <div class="mb-12">
-        <div class="relative h-64 md:h-80 rounded-2xl overflow-hidden mb-8">
-          <img
-            v-if="project?.coverImage"
-            :src="project?.coverImage"
-            :alt="project?.title"
-            class="w-full h-full object-cover"
-            width="1024"
-            height="320"
-            loading="eager"
-          />
-          <div :class="`absolute inset-0 bg-gradient-to-br ${project?.gradient} opacity-40`"></div>
-          <div class="absolute inset-0 bg-black bg-opacity-60"></div>
-          <div class="absolute inset-0 flex items-center justify-center">
-            <h1 class="text-4xl md:text-6xl font-bold text-white text-center px-4 drop-shadow-2xl">
-              {{ project?.title }}
-            </h1>
-          </div>
-        </div>
-
-        <!-- Project Meta Info -->
-        <div class="flex flex-wrap gap-4 justify-center mb-8">
-          <a
-            :href="project?.liveUrl"
-            target="_blank"
-            rel="noopener noreferrer"
-            class="inline-flex items-center gap-2 px-6 py-3 bg-purple-600 hover:bg-purple-700 text-white font-medium rounded-lg transition-colors"
-          >
-            <IconExternalLink class="w-5 h-5" />
-            Live Demo
-          </a>
-
-          <a
-            v-if="project?.openSource"
-            :href="project?.codeUrl"
-            target="_blank"
-            rel="noopener noreferrer"
-            class="inline-flex items-center gap-2 px-6 py-3 border-2 border-purple-600 text-purple-600 hover:bg-purple-600 hover:text-white font-medium rounded-lg transition-colors"
-          >
-            <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
-              <path fill-rule="evenodd" d="M12.316 3.051a1 1 0 01.633 1.265l-4 12a1 1 0 11-1.898-.632l4-12a1 1 0 011.265-.633zM5.707 6.293a1 1 0 010 1.414L3.414 10l2.293 2.293a1 1 0 11-1.414 1.414l-3-3a1 1 0 010-1.414l3-3a1 1 0 011.414 0zm8.586 0a1 1 0 011.414 0l3 3a1 1 0 010 1.414l-3 3a1 1 0 11-1.414-1.414L16.586 10l-2.293-2.293a1 1 0 010-1.414z" clip-rule="evenodd" />
-            </svg>
-            View Code
-          </a>
-        </div>
-      </div>
-
-      <div class="grid grid-cols-1 lg:grid-cols-3 gap-12">
-        <div class="lg:col-span-2">
-          <section class="mb-12">
-            <h2 class="text-3xl font-bold text-gray-900 dark:text-white mb-6">Project Overview</h2>
-            <div class="prose prose-lg dark:prose-invert max-w-none">
-              <p class="text-gray-600 dark:text-gray-300 leading-relaxed">
-                {{ project?.fullDescription }}
-              </p>
-            </div>
-          </section>
-
-          <section v-if="project?.images && project.images.length > 0" class="mb-12">
-            <h2 class="text-3xl font-bold text-gray-900 dark:text-white mb-6">Project Screenshots</h2>
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-              <div
-                v-for="(image, index) in project.images"
-                :key="index"
-                class="relative group cursor-pointer overflow-hidden rounded-xl shadow-lg hover:shadow-2xl transition-all duration-300"
-                @click="openImageModal(image, index)"
-              >
-                <img
-                  :src="image"
-                  :alt="`${project.title} screenshot ${index + 1}`"
-                  class="w-full h-64 object-cover group-hover:scale-110 transition-transform duration-300"
-                  width="400"
-                  height="256"
-                  loading="lazy"
-                />
-                <div class="absolute inset-0 bg-black bg-opacity-0 group-hover:bg-opacity-30 transition-all duration-300 flex items-center justify-center">
-                  <div class="opacity-0 group-hover:opacity-100 transition-opacity duration-300">
-                    <svg class="w-12 h-12 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0zM10 7v3m0 0v3m0-3h3m-3 0H7" />
-                    </svg>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </section>
-
-          <section class="mb-12">
-            <h2 class="text-3xl font-bold text-gray-900 dark:text-white mb-6">Key Features</h2>
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div
-                v-for="(feature, index) in project?.features || []"
-                :key="index"
-                class="flex items-start gap-3 p-4 bg-gray-50 dark:bg-gray-800 rounded-lg"
-              >
-                <div class="flex-shrink-0 w-6 h-6 bg-purple-600 rounded-full flex items-center justify-center mt-0.5">
-                  <svg class="w-3 h-3 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
-                  </svg>
-                </div>
-                <p class="text-gray-700 dark:text-gray-300">{{ feature }}</p>
-              </div>
-            </div>
-          </section>
-
-          <!-- Challenges -->
-          <section class="mb-12">
-            <h2 class="text-3xl font-bold text-gray-900 dark:text-white mb-6">Challenges & Solutions</h2>
-            <div class="space-y-4">
-              <div
-                v-for="(challenge, index) in project?.challenges || []"
-                :key="index"
-                class="p-6 border-l-4 border-red-500 bg-red-50 dark:bg-red-900/20 rounded-r-lg"
-              >
-                <p class="text-gray-700 dark:text-gray-300">{{ challenge }}</p>
-              </div>
-            </div>
-          </section>
-
-          <!-- Learnings -->
-          <section class="mb-12">
-            <h2 class="text-3xl font-bold text-gray-900 dark:text-white mb-6">What I Learned</h2>
-            <div class="space-y-4">
-              <div
-                v-for="(learning, index) in project?.learnings || []"
-                :key="index"
-                class="p-6 border-l-4 border-green-500 bg-green-50 dark:bg-green-900/20 rounded-r-lg"
-              >
-                <p class="text-gray-700 dark:text-gray-300">{{ learning }}</p>
-              </div>
-            </div>
-          </section>
-        </div>
-
-        <!-- Sidebar -->
-        <div class="lg:col-span-1">
-          <!-- Tech Stack -->
-          <div class="bg-white dark:bg-gray-800 rounded-xl shadow-lg p-6 mb-8">
-            <h3 class="text-xl font-semibold text-gray-900 dark:text-white mb-4">Technology Stack</h3>
-            <div class="space-y-3">
-              <div
-                v-for="tech in project?.techStack || []"
-                :key="tech"
-                class="flex items-center gap-3 p-3 bg-gray-50 dark:bg-gray-700 rounded-lg"
-              >
-                <div class="w-3 h-3 bg-purple-600 rounded-full"></div>
-                <span class="text-gray-700 dark:text-gray-300 font-medium">{{ tech }}</span>
-              </div>
-            </div>
-          </div>
-
-          <!-- Quick Actions -->
-          <div class="bg-white dark:bg-gray-800 rounded-xl shadow-lg p-6">
-            <h3 class="text-xl font-semibold text-gray-900 dark:text-white mb-4">Quick Actions</h3>
-            <div class="space-y-3">
-              <a
-                :href="project?.liveUrl"
-                target="_blank"
-                rel="noopener noreferrer"
-                class="block w-full text-center px-4 py-3 bg-purple-600 hover:bg-purple-700 text-white font-medium rounded-lg transition-colors"
-              >
-                View Live Site
-              </a>
-              <a
-                v-if="project?.openSource"
-                :href="project?.codeUrl"
-                target="_blank"
-                rel="noopener noreferrer"
-                class="block w-full text-center px-4 py-3 border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700 font-medium rounded-lg transition-colors"
-              >
-                View Source Code
-              </a>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <!-- Error State -->
-    <div v-else class="py-16">
-      <div class="text-center">
-        <h1 class="text-4xl font-bold text-gray-900 dark:text-white mb-4">Project Not Found</h1>
-        <p class="text-gray-600 dark:text-gray-300 mb-8">The project you're looking for doesn't exist or has been moved.</p>
-        <NuxtLink
-          to="/projects"
-          class="inline-flex items-center gap-2 px-6 py-3 bg-purple-600 hover:bg-purple-700 text-white font-medium rounded-lg transition-colors"
-        >
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
-          </svg>
-          Back to Projects
-        </NuxtLink>
-      </div>
-    </div>
-
-    <!-- Image Modal -->
-    <Teleport to="body">
-      <div
-        v-if="isModalOpen"
-        class="fixed inset-0 z-[9999] flex items-center justify-center bg-black/95"
-        @click="closeImageModal"
-      >
-        <!-- Close Button - Fixed position, always visible -->
-        <button
-          @click="closeImageModal"
-          class="fixed top-4 right-4 z-[10000] text-white hover:text-gray-300 transition-colors bg-black/50 hover:bg-black/70 rounded-full p-3"
-          aria-label="Close image"
-        >
-          <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
-          </svg>
-        </button>
-
-        <!-- Image Counter - Fixed position top -->
-        <div class="fixed top-6 left-1/2 transform -translate-x-1/2 z-[10000] text-white text-sm bg-black/50 px-4 py-2 rounded-full">
-          {{ selectedImageIndex + 1 }} / {{ project?.images?.length || 0 }}
-        </div>
-
-        <!-- Navigation Button - Previous -->
-        <button
-          v-if="project?.images && selectedImageIndex > 0"
-          @click.stop="prevImage"
-          class="fixed left-4 top-1/2 transform -translate-y-1/2 z-[10000] text-white hover:text-gray-300 transition-colors bg-black/50 hover:bg-black/70 rounded-full p-3"
-          aria-label="Previous image"
-        >
-          <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
-          </svg>
-        </button>
-
-        <!-- Navigation Button - Next -->
-        <button
-          v-if="project?.images && selectedImageIndex < project.images.length - 1"
-          @click.stop="nextImage"
-          class="fixed right-4 top-1/2 transform -translate-y-1/2 z-[10000] text-white hover:text-gray-300 transition-colors bg-black/50 hover:bg-black/70 rounded-full p-3"
-          aria-label="Next image"
-        >
-          <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
-          </svg>
-        </button>
-
-        <!-- Image Container -->
-        <div
-          class="w-full h-full flex items-center justify-center p-4 md:p-16"
-          @click.stop
-        >
-          <img
-            :src="selectedImage"
-            :alt="`${project?.title} screenshot ${selectedImageIndex + 1}`"
-            class="max-w-full max-h-full object-contain rounded-lg shadow-2xl"
-          />
-        </div>
-      </div>
-    </Teleport>
-  </div>
-</template>
-
 <script setup lang="ts">
+import { getPortfolioProjects } from '~/server/data/portfolioData'
 
-import { getPortfolioProjects } from '~/server/data/portfolioData';
+const route = useRoute()
+const projectSlug = route.params.slug as string
 
-const route = useRoute();
-const projectSlug = route.params.slug as string;
-
-const projects = getPortfolioProjects();
-const project = ref(projects.find(p => (p as any).slug === projectSlug));
-const pending = ref(false);
+const projects = getPortfolioProjects()
+const project = ref(projects.find(p => (p as any).slug === projectSlug))
 
 if (!project.value) {
   throw createError({
     statusCode: 404,
-    statusMessage: 'Project Not Found'
-  });
+    statusMessage: 'Project Not Found',
+  })
 }
 
-// Image modal state
-const selectedImage = ref<string>('');
-const selectedImageIndex = ref<number>(0);
-const isModalOpen = ref<boolean>(false);
+const selectedImage = ref('')
+const selectedImageIndex = ref(0)
+const isModalOpen = ref(false)
 
-// Image modal functions
 const openImageModal = (image: string, index: number) => {
-  selectedImage.value = image;
-  selectedImageIndex.value = index;
-  isModalOpen.value = true;
-  document.body.style.overflow = 'hidden';
-};
+  selectedImage.value = image
+  selectedImageIndex.value = index
+  isModalOpen.value = true
+  if (import.meta.client) document.body.style.overflow = 'hidden'
+}
 
 const closeImageModal = () => {
-  isModalOpen.value = false;
-  document.body.style.overflow = 'auto';
-};
+  isModalOpen.value = false
+  if (import.meta.client) document.body.style.overflow = ''
+}
 
 const nextImage = () => {
   if (project.value?.images && selectedImageIndex.value < project.value.images.length - 1) {
-    selectedImageIndex.value++;
-    selectedImage.value = project.value.images[selectedImageIndex.value];
+    selectedImageIndex.value++
+    selectedImage.value = project.value.images[selectedImageIndex.value]
   }
-};
+}
 
 const prevImage = () => {
   if (project.value?.images && selectedImageIndex.value > 0) {
-    selectedImageIndex.value--;
-    selectedImage.value = project.value.images[selectedImageIndex.value];
+    selectedImageIndex.value--
+    selectedImage.value = project.value.images[selectedImageIndex.value]
   }
-};
+}
 
-// Keyboard navigation
 const handleKeydown = (event: KeyboardEvent) => {
-  if (!isModalOpen.value) return;
+  if (!isModalOpen.value) return
+  if (event.key === 'Escape') closeImageModal()
+  if (event.key === 'ArrowRight') nextImage()
+  if (event.key === 'ArrowLeft') prevImage()
+}
 
-  switch (event.key) {
-    case 'Escape':
-      closeImageModal();
-      break;
-    case 'ArrowRight':
-      nextImage();
-      break;
-    case 'ArrowLeft':
-      prevImage();
-      break;
-  }
-};
-
-onMounted(() => {
-  document.addEventListener('keydown', handleKeydown);
-});
-
+onMounted(() => document.addEventListener('keydown', handleKeydown))
 onUnmounted(() => {
-  document.removeEventListener('keydown', handleKeydown);
-  document.body.style.overflow = 'auto';
-});
+  document.removeEventListener('keydown', handleKeydown)
+  if (import.meta.client) document.body.style.overflow = ''
+})
 
 const canonicalUrl = `https://www.pwijaya.com/projects/${projectSlug}`
 useHead({
-  title: `${project.value?.title} - Prana Wijaya Portfolio`,
+  title: `${project.value?.title} | Prana Wijaya`,
   meta: [
     { name: 'description', content: project.value?.description || 'Project details' },
-    { property: 'og:title', content: `${project.value?.title} - Prana Wijaya Portfolio` },
+    { property: 'og:title', content: `${project.value?.title} | Prana Wijaya` },
     { property: 'og:description', content: project.value?.description || 'Project details' },
     { property: 'og:image', content: project.value?.coverImage || 'https://www.pwijaya.com/logo.png' },
     { property: 'og:url', content: canonicalUrl },
     { property: 'og:type', content: 'website' },
   ],
   link: [{ rel: 'canonical', href: canonicalUrl }],
-});
+})
 </script>
 
+<template>
+  <div v-if="project" class="ds-container py-8 sm:py-14 pb-28 sm:pb-16">
+    <!-- Breadcrumb back link -->
+    <div class="mb-6 ds-reveal" style="--stagger: 0ms">
+      <NuxtLink to="/projects" class="ds-btn-ghost px-0 hover:px-2.5">
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M15 18l-6-6 6-6" />
+        </svg>
+        All projects
+      </NuxtLink>
+    </div>
+
+    <!-- Hero Frame -->
+    <header class="mb-10 sm:mb-12 ds-reveal" style="--stagger: 50ms">
+      <div class="relative h-56 sm:h-72 md:h-96 rounded-3xl overflow-hidden border border-line bg-surface-sunken shadow-card mb-6 sm:mb-8">
+        <img
+          v-if="project.coverImage"
+          :src="project.coverImage"
+          :alt="project.title"
+          class="w-full h-full object-cover"
+          width="1024"
+          height="384"
+          loading="eager"
+        />
+        <div :class="`absolute inset-0 bg-gradient-to-br ${project.gradient} opacity-35`" aria-hidden="true" />
+        <div class="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-slate-950/35 to-transparent" aria-hidden="true" />
+        <div class="absolute inset-x-0 bottom-0 p-6 sm:p-8 lg:p-10">
+          <p class="font-mono text-[11px] uppercase tracking-[0.16em] text-white/80 mb-2">Case Study</p>
+          <h1 class="text-3xl sm:text-4xl md:text-5xl font-bold tracking-tight text-white leading-[1.1]">
+            {{ project.title }}
+          </h1>
+        </div>
+      </div>
+
+      <!-- Desktop primary CTAs -->
+      <div class="hidden sm:flex flex-wrap items-center gap-3">
+        <a
+          v-if="project.liveUrl"
+          :href="project.liveUrl"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="ds-btn-primary group"
+        >
+          Live preview
+          <IconExternalLink class="w-4 h-4 ds-arrow-nudge" />
+        </a>
+        <a
+          v-if="project.openSource && project.codeUrl"
+          :href="project.codeUrl"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="ds-btn-secondary"
+        >
+          <IconGithub class="w-4 h-4" />
+          View source
+        </a>
+      </div>
+    </header>
+
+    <!-- Content + Sidebar Grid -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10">
+      <div class="lg:col-span-8 space-y-10 sm:space-y-12">
+        <section>
+          <p class="type-eyebrow mb-2">Overview</p>
+          <h2 class="type-h2 mb-4">Project Overview</h2>
+          <p class="type-body text-base sm:text-[17px]">
+            {{ project.fullDescription }}
+          </p>
+        </section>
+
+        <section v-if="project.images?.length">
+          <p class="type-eyebrow mb-2">Gallery</p>
+          <h2 class="type-h2 mb-5">Screenshots</h2>
+          <div class="flex overflow-x-auto snap-x snap-mandatory gap-4 -mx-4 px-4 pb-2 sm:grid sm:grid-cols-2 sm:overflow-visible sm:mx-0 sm:px-0 sm:pb-0 no-scrollbar">
+            <button
+              v-for="(image, index) in project.images"
+              :key="index"
+              type="button"
+              class="ds-card ds-card-interactive group relative overflow-hidden aspect-[16/10] w-[82vw] max-w-[340px] shrink-0 snap-center sm:w-auto sm:max-w-none cursor-pointer text-left"
+              @click="openImageModal(image, index)"
+            >
+              <img
+                :src="image"
+                :alt="`${project.title} screenshot ${index + 1}`"
+                class="w-full h-full object-cover transition-transform duration-500 ease-out group-hover:scale-105"
+                width="480"
+                height="300"
+                loading="lazy"
+              />
+              <span class="absolute inset-0 bg-slate-950/0 group-hover:bg-slate-950/35 transition-colors flex items-center justify-center">
+                <span class="h-10 w-10 rounded-full bg-white/90 text-slate-900 flex items-center justify-center opacity-0 scale-75 group-hover:opacity-100 group-hover:scale-100 transition-all duration-200 ease-spring">
+                  <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <circle cx="11" cy="11" r="8" />
+                    <path d="m21 21-4.3-4.3M11 8v6M8 11h6" />
+                  </svg>
+                </span>
+              </span>
+            </button>
+          </div>
+        </section>
+
+        <section v-if="project.features?.length">
+          <p class="type-eyebrow mb-2">Highlights</p>
+          <h2 class="type-h2 mb-5">Key Features</h2>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div
+              v-for="(feature, index) in project.features"
+              :key="index"
+              class="ds-card p-4 flex items-start gap-3"
+            >
+              <span class="shrink-0 w-6 h-6 rounded-full bg-accent-soft text-accent inline-flex items-center justify-center mt-0.5">
+                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <polyline points="20 6 9 17 4 12" />
+                </svg>
+              </span>
+              <p class="text-sm leading-relaxed text-ink-secondary">{{ feature }}</p>
+            </div>
+          </div>
+        </section>
+
+        <section v-if="project.challenges?.length">
+          <p class="type-eyebrow text-danger mb-2">Friction</p>
+          <h2 class="type-h2 mb-5">Challenges &amp; Solutions</h2>
+          <div class="space-y-3">
+            <div
+              v-for="(challenge, index) in project.challenges"
+              :key="index"
+              class="p-5 rounded-2xl border border-danger/25 border-l-4 border-l-danger bg-danger/5"
+            >
+              <p class="text-sm sm:text-[15px] leading-relaxed text-ink-secondary">{{ challenge }}</p>
+            </div>
+          </div>
+        </section>
+
+        <section v-if="project.learnings?.length">
+          <p class="type-eyebrow text-success mb-2">Takeaways</p>
+          <h2 class="type-h2 mb-5">What I Learned</h2>
+          <div class="space-y-3">
+            <div
+              v-for="(learning, index) in project.learnings"
+              :key="index"
+              class="p-5 rounded-2xl border border-success/25 border-l-4 border-l-success bg-success/5"
+            >
+              <p class="text-sm sm:text-[15px] leading-relaxed text-ink-secondary">{{ learning }}</p>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <!-- Sticky Desktop Sidebar -->
+      <aside class="lg:col-span-4">
+        <div class="lg:sticky lg:top-24 space-y-5">
+          <div class="ds-card p-6">
+            <p class="type-eyebrow mb-2">Stack</p>
+            <h3 class="type-h3 mb-4">Technologies</h3>
+            <div class="flex flex-wrap gap-2">
+              <span v-for="tech in project.techStack || []" :key="tech" class="ds-chip">
+                {{ tech }}
+              </span>
+            </div>
+          </div>
+
+          <div class="ds-card p-6 space-y-3">
+            <h3 class="type-h3 mb-2">Quick Actions</h3>
+            <a
+              v-if="project.liveUrl"
+              :href="project.liveUrl"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="ds-btn-primary w-full"
+            >
+              Open Live Site
+              <IconExternalLink class="w-4 h-4" />
+            </a>
+            <a
+              v-if="project.openSource && project.codeUrl"
+              :href="project.codeUrl"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="ds-btn-secondary w-full"
+            >
+              <IconGithub class="w-4 h-4" />
+              View Source Code
+            </a>
+          </div>
+        </div>
+      </aside>
+    </div>
+
+    <!-- Mobile Thumb-Zone Action Bar (above MobileTabBar) -->
+    <div class="sm:hidden fixed bottom-[76px] left-3 right-3 z-30 pointer-events-none">
+      <div class="pointer-events-auto mx-auto max-w-md flex items-center gap-2 p-1.5 rounded-2xl border border-line-strong/80 bg-surface/92 backdrop-blur-xl shadow-dock">
+        <NuxtLink to="/projects" class="ds-btn-secondary h-11 min-h-[44px] px-3.5 text-xs shrink-0">
+          ← Back
+        </NuxtLink>
+        <a
+          v-if="project.liveUrl"
+          :href="project.liveUrl"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="ds-btn-primary flex-1 h-11 min-h-[44px] text-xs"
+        >
+          Live Preview
+          <IconExternalLink class="w-3.5 h-3.5" />
+        </a>
+        <a
+          v-if="project.openSource && project.codeUrl"
+          :href="project.codeUrl"
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label="View source code"
+          class="ds-btn-secondary h-11 min-h-[44px] w-11 px-0 shrink-0"
+        >
+          <IconGithub class="w-4 h-4" />
+        </a>
+      </div>
+    </div>
+
+    <!-- Lightbox Modal -->
+    <Teleport to="body">
+      <Transition name="modal-fade">
+        <div
+          v-if="isModalOpen"
+          class="fixed inset-0 z-[120] flex items-center justify-center bg-black/90 backdrop-blur-md p-4"
+          role="dialog"
+          aria-modal="true"
+          @click="closeImageModal"
+        >
+          <div class="fixed top-4 left-1/2 -translate-x-1/2 z-[121] px-3.5 py-1.5 rounded-full bg-white/15 backdrop-blur text-white text-xs font-mono tabular-nums">
+            {{ selectedImageIndex + 1 }} / {{ project.images?.length || 0 }}
+          </div>
+          <button
+            type="button"
+            class="fixed top-4 right-4 z-[121] h-11 w-11 rounded-full bg-white/15 hover:bg-white/25 text-white inline-flex items-center justify-center transition-colors cursor-pointer"
+            aria-label="Close image"
+            @click="closeImageModal"
+          >
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" /></svg>
+          </button>
+
+          <button
+            v-if="project.images && selectedImageIndex > 0"
+            type="button"
+            class="fixed left-3 sm:left-6 bottom-6 sm:bottom-auto sm:top-1/2 sm:-translate-y-1/2 z-[121] h-12 w-12 rounded-full bg-white/15 hover:bg-white/25 text-white inline-flex items-center justify-center transition-colors cursor-pointer"
+            aria-label="Previous image"
+            @click.stop="prevImage"
+          >
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6" /></svg>
+          </button>
+          <button
+            v-if="project.images && selectedImageIndex < project.images.length - 1"
+            type="button"
+            class="fixed right-3 sm:right-6 bottom-6 sm:bottom-auto sm:top-1/2 sm:-translate-y-1/2 z-[121] h-12 w-12 rounded-full bg-white/15 hover:bg-white/25 text-white inline-flex items-center justify-center transition-colors cursor-pointer"
+            aria-label="Next image"
+            @click.stop="nextImage"
+          >
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6" /></svg>
+          </button>
+
+          <img
+            :src="selectedImage"
+            :alt="`${project.title} screenshot ${selectedImageIndex + 1}`"
+            class="max-w-full max-h-[85vh] object-contain rounded-2xl shadow-2xl"
+            @click.stop
+          />
+        </div>
+      </Transition>
+    </Teleport>
+  </div>
+</template>
+
 <style scoped>
-.prose {
-  max-width: none;
+.no-scrollbar::-webkit-scrollbar { display: none; }
+.no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+.modal-fade-enter-active,
+.modal-fade-leave-active {
+  transition: opacity 200ms ease;
+}
+.modal-fade-enter-from,
+.modal-fade-leave-to {
+  opacity: 0;
+}
+@media (prefers-reduced-motion: reduce) {
+  .modal-fade-enter-active,
+  .modal-fade-leave-active {
+    transition: none;
+  }
 }
 </style>

@@ -1,29 +1,15 @@
 <template>
-  <div class="flex flex-col h-screen justify-between dark:bg-gray-900">
-    <div class="dark:bg-gray-900">
-      <Header/>
-    </div>
+  <div class="flex flex-col min-h-screen bg-canvas text-ink transition-colors duration-200">
+    <Header />
 
-    <div class="mb-auto dark:bg-gray-900">
-      <slot />
-    </div>
+    <UiPullToRefresh>
+      <main class="flex-1 w-full pb-28 sm:pb-0">
+        <slot />
+      </main>
+    </UiPullToRefresh>
 
-    <div class="dark:bg-gray-900">
-      <Footer/>
-    </div>
+    <Footer />
+    <MobileTabBar />
+    <UiFloatingActionButton />
   </div>
 </template>
-
-<style>
-.wrapper {
-  @apply max-w-screen-xl mx-auto;
-}
-
-.wrapper-small {
-  @apply max-w-screen-lg mx-auto px-6;
-}
-
-.flex-center {
-  @apply flex justify-center items-center;
-}
-</style>

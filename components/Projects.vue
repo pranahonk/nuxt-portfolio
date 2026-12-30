@@ -1,117 +1,72 @@
-<template>
-  <div id="projects" class="mt-16">
-    <!-- Projects Section Header -->
-    <div class="text-center mb-12">
-      <h2 class="text-4xl font-bold text-gray-900 dark:text-white mb-4">Projects</h2>
-      <p class="text-lg text-gray-600 dark:text-gray-300">Things I've built so far</p>
-    </div>
-
-    <!-- Projects Grid -->
-    <div class="wrapper-small">
-      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-        <NuxtLink
-          v-for="(project, index) in portfolioProjects"
-          :key="project.id || index"
-          :to="`/projects/${project.id}`"
-          class="group relative bg-white dark:bg-gray-800 rounded-xl shadow-lg hover:shadow-2xl transition-all duration-300 transform hover:-translate-y-2 overflow-hidden cursor-pointer block"
-        >
-          <!-- Project Image with Gradient Overlay -->
-          <div class="relative h-48 overflow-hidden">
-            <div :class="`absolute inset-0 bg-gradient-to-br ${project.gradient} opacity-30`"></div>
-            <img
-              v-if="project.coverImage"
-              :src="project.coverImage"
-              :alt="project.title"
-              class="w-full h-full object-cover"
-              loading="lazy"
-            />
-            <div class="absolute inset-0 bg-black bg-opacity-10"></div>
-          </div>
-
-          <!-- Project Content -->
-          <div class="p-6">
-            <h3 class="text-xl font-semibold text-gray-900 dark:text-white mb-3 group-hover:text-purple-600 transition-colors">
-              {{ project.title }}
-            </h3>
-
-            <p class="text-gray-600 dark:text-gray-300 text-sm mb-4 line-clamp-3">
-              {{ project.description }}
-            </p>
-
-            <!-- Tech Stack -->
-            <div class="mb-6">
-              <p class="text-xs font-medium text-gray-500 dark:text-gray-400 mb-2">Tech stack:</p>
-              <div class="flex flex-wrap gap-2">
-                <span
-                  v-for="tech in project.techStack"
-                  :key="tech"
-                  class="px-2 py-1 text-xs font-medium bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 rounded-md"
-                >
-                  {{ tech }}
-                </span>
-              </div>
-            </div>
-
-            <!-- Action Buttons -->
-            <div class="flex gap-3 mb-4">
-              <a
-                :href="project.liveUrl"
-                target="_blank"
-                rel="noopener noreferrer"
-                class="relative z-10 flex items-center gap-2 px-4 py-2 text-sm font-medium text-gray-700 dark:text-gray-300 hover:text-purple-600 transition-colors"
-                @click.stop
-              >
-                <IconExternalLink class="w-4 h-4" />
-                Live Preview
-              </a>
-
-              <a
-                v-if="project.openSource"
-                :href="project.codeUrl"
-                target="_blank"
-                rel="noopener noreferrer"
-                class="relative z-10 flex items-center gap-2 px-4 py-2 text-sm font-medium text-gray-700 dark:text-gray-300 hover:text-purple-600 transition-colors"
-                @click.stop
-              >
-                <Github class="w-4 h-4" />
-                View Code
-              </a>
-            </div>
-
-            <!-- View Details Button -->
-            <span class="w-full inline-block text-center px-4 py-2 bg-purple-600 group-hover:bg-purple-700 text-white font-medium rounded-lg transition-colors">
-              View Details
-            </span>
-          </div>
-        </NuxtLink>
-      </div>
-    </div>
-  </div>
-</template>
-
 <script setup lang="ts">
-interface Project {
-  id: string;
-  title: string;
-  description: string;
-  techStack: string[];
-  liveUrl: string;
-  codeUrl: string;
-  coverImage?: string;
-  gradient: string;
-}
+import type { ProjectItem } from '~/components/projects/ProjectPreviewLayer.vue'
 
-// Fetch portfolio projects from static API
-const { getPortfolioProjects } = await import('~/server/data/portfolioData');
-const portfolioProjects: Project[] = getPortfolioProjects();
+const { getPortfolioProjects } = await import('~/server/data/portfolioData')
+const portfolioProjects: ProjectItem[] = getPortfolioProjects() as ProjectItem[]
+
+const previewProject = ref<ProjectItem | null>(null)
+const previewRect = ref<DOMRect | null>(null)
+
+function handleOpenPreview(payload: { project: ProjectItem; rect: DOMRect | null }) {
+  previewRect.value = payload.rect
+  previewProject.value = payload.project
+}
 </script>
 
+<template>
+  <section id="projects" class="ds-section">
+    <!-- Section Header -->
+    <div data-gsap="section-head" class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
+      <div>
+        <div class="flex items-center gap-2.5 mb-2">
+          <span class="type-eyebrow">Selected Work</span>
+          <span class="type-meta">· <PostsRollingNumber :value="portfolioProjects.length" suffix=" built" :roll-on-mount="true" /></span>
+        </div>
+        <h2 class="type-h2">Projects</h2>
+        <p class="type-lead mt-1.5">Things I’ve built so far — hover to tilt in 3D, click to expand.</p>
+        <p class="text-xs font-mono text-ink-muted mt-1 md:hidden">Swipe horizontally →</p>
+      </div>
+
+      <NuxtLink to="/projects" class="ds-btn-ghost group self-start sm:self-auto px-0 sm:px-3">
+        <span>View all projects</span>
+        <svg class="w-4 h-4 ds-arrow-nudge" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M7 17L17 7" />
+          <path d="M7 7h10v10" />
+        </svg>
+      </NuxtLink>
+    </div>
+
+    <!-- Scroll-snap Carousel on Mobile -> Floating 3D Grid on Desktop -->
+    <div
+      data-gsap="stagger-grid"
+      class="flex overflow-x-auto snap-x snap-mandatory gap-5 -mx-4 px-4 pt-3 pb-6 md:grid md:grid-cols-2 lg:grid-cols-3 md:gap-7 md:overflow-visible md:mx-0 md:px-0 md:pt-2 md:pb-2 no-scrollbar"
+    >
+      <div
+        v-for="(project, index) in portfolioProjects"
+        :key="project.slug || project.id"
+        data-gsap="stagger-card"
+        class="w-[84vw] max-w-[340px] shrink-0 snap-center md:w-auto md:max-w-none"
+      >
+        <ProjectsFloating3DCard
+          :project="project"
+          :index="index"
+          :is-expanded="previewProject?.id === project.id"
+          @open-preview="handleOpenPreview"
+        />
+      </div>
+    </div>
+
+    <!-- Shared-element Project Preview Growth Layer -->
+    <ProjectsProjectPreviewLayer
+      :project="previewProject"
+      :source-rect="previewRect"
+      @close="previewProject = null"
+      @closed="previewRect = null"
+    />
+  </section>
+</template>
+
 <style scoped>
-.line-clamp-3 {
-  display: -webkit-box;
-  -webkit-line-clamp: 3;
-  line-clamp: 3;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-}
+.no-scrollbar::-webkit-scrollbar { display: none; }
+.no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
 </style>

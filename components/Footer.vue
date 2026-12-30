@@ -3,21 +3,36 @@ const config = useRuntimeConfig()
 </script>
 
 <template>
-  <div class="wrapper mx-auto px-5 dark:bg-gray-900">
-    <hr class="h-px mt-6 border-gray-300 max-w-screen-xl mx-auto">
-    <div class="md:py-5">
-      <div class="flex flex-col items-center justify-between mt-6 md:mt-0 md:flex-row">
-        <div class="logo flex items-center">
-          <p class="text-sm text-gray-700 dark:text-gray-200 mx-1">© {{new Date().getFullYear()}} {{ config.public.githubUsername }} Built with ♡ </p>
-          <a
-aria-label="AymaneMx.com" class="text-sm underline text-gray-700 dark:text-gray-200"
-             href="https://github.com/pranahonk/nuxt-portfolio">Open sourced on Github</a>
+  <footer class="border-t border-line/80 bg-canvas mt-16 sm:mt-20">
+    <div class="ds-container py-8 sm:py-10">
+      <div class="flex flex-col sm:flex-row items-center justify-between gap-6">
+        <div class="flex flex-col items-center sm:items-start gap-1.5 text-center sm:text-left">
+          <p class="type-meta">
+            © {{ new Date().getFullYear() }} {{ config.public.githubUsername || 'pranahonk' }} · Built in Indonesia
+          </p>
+          <div class="flex flex-wrap items-center justify-center sm:justify-start gap-x-4 gap-y-1 text-xs text-ink-muted">
+            <a
+              class="hover:text-accent transition-colors underline underline-offset-4 decoration-line-strong hover:decoration-accent"
+              href="https://github.com/pranahonk/nuxt-portfolio"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Source on GitHub
+            </a>
+            <NuxtLink to="/privacy-policy" class="hover:text-accent transition-colors">
+              Privacy
+            </NuxtLink>
+            <NuxtLink to="/posts" class="hover:text-accent transition-colors">
+              Dispatches
+            </NuxtLink>
+            <NuxtLink to="/projects" class="hover:text-accent transition-colors">
+              Projects
+            </NuxtLink>
+          </div>
         </div>
-        <div>
-          <Social/>
-        </div>
+
+        <Social />
       </div>
     </div>
-  </div>
+  </footer>
 </template>
-
