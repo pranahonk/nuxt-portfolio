@@ -28,6 +28,13 @@ function validateArticle(value: unknown): NewsArticle {
     throw createError({ statusCode: 400, statusMessage: 'Article URLs must be safe HTTPS URLs' })
   }
 
+  if (Number.isNaN(Date.parse(article.fetched_at as string))) {
+    throw createError({ statusCode: 400, statusMessage: 'Article fetched_at must be a valid timestamp' })
+  }
+  if (typeof article.published_at === 'string' && Number.isNaN(Date.parse(article.published_at))) {
+    throw createError({ statusCode: 400, statusMessage: 'Article published_at must be a valid timestamp' })
+  }
+
   const tags = Array.isArray(article.tags)
     ? article.tags.filter((tag): tag is string => typeof tag === 'string').slice(0, 20)
     : []
@@ -53,6 +60,10 @@ function validateArticle(value: unknown): NewsArticle {
     slug: typeof article.slug === 'string' && article.slug
       ? generateSlug(article.slug)
       : generateSlug(article.title as string),
+    content_complete: typeof article.content_complete === 'boolean'
+      ? article.content_complete && Boolean(article.content_html)
+      : Boolean(article.content_html),
+    content_hash: typeof article.content_hash === 'string' ? article.content_hash.slice(0, 128) : undefined,
   }
 }
 

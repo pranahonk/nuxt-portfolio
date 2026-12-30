@@ -73,6 +73,9 @@ struct Article {
     tags: Vec<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
     thumbnail: Option<String>,
+    slug: String,
+    content_complete: bool,
+    content_hash: String,
 }
 
 #[derive(Debug, Default, Serialize)]
@@ -241,6 +244,9 @@ async fn fetch_hacker_news(client: &Client, _deadline: Instant) -> Result<Vec<Ar
                 fetched_at: now(),
                 tags: vec!["hacker-news".into(), "tech".into()],
                 thumbnail: None,
+                slug: String::new(),
+                content_complete: false,
+                content_hash: String::new(),
             })
         })
         .collect())
@@ -265,6 +271,9 @@ async fn fetch_dev_to(client: &Client, _deadline: Instant) -> Result<Vec<Article
             fetched_at: now(),
             tags: vec![tag.into(), "dev-to".into()],
             thumbnail: item.cover_image.or(item.social_image),
+            slug: String::new(),
+            content_complete: false,
+            content_hash: String::new(),
         }));
     }
     Ok(result)
@@ -312,6 +321,9 @@ async fn fetch_article(
         .thumbnail
         .or_else(|| meta(&document, "meta[property='og:image']", "content"));
     article.content_html = selector_html(&document, "article").unwrap_or_default();
+    article.slug = slugify(&article.title);
+    article.content_complete = !article.content_html.is_empty();
+    article.content_hash = format!("{:x}", Sha256::digest(article.content_html.as_bytes()));
     article.fetched_at = now();
     Ok(article)
 }
@@ -407,6 +419,17 @@ fn deduplicate_articles(articles: Vec<Article>, duplicates: &mut usize) -> Vec<A
 }
 fn stable_id(value: &str) -> String {
     format!("{:x}", Sha256::digest(normalize_url(value).as_bytes()))
+}
+fn slugify(value: &str) -> String {
+    let mut slug = String::new();
+    for character in value.to_ascii_lowercase().chars() {
+        if character.is_ascii_alphanumeric() || character == '-' {
+            slug.push(character);
+        } else if character.is_ascii_whitespace() && !slug.ends_with('-') {
+            slug.push('-');
+        }
+    }
+    slug.trim_matches('-').to_owned()
 }
 fn is_safe_url(value: &str) -> bool {
     let Ok(url) = Url::parse(value) else {
@@ -523,6 +546,9 @@ mod tests {
             fetched_at: now(),
             tags: vec![],
             thumbnail: None,
+            slug: String::new(),
+            content_complete: false,
+            content_hash: String::new(),
         };
         let mut duplicates = 0;
         let result = deduplicate_articles(

@@ -6,6 +6,8 @@ import { getCachedPost, setCachedPost } from '../../utils/post-store'
 import { fetchContentFromUrl } from '../../utils/content-fetcher'
 import { buildSafeSourceLink, getNotionCoverUrl, isSafeRemoteUrl, normalizeCachedRemoteHtml } from '../../utils/content-security'
 import { buildHashVerification } from '../../utils/article-blocks'
+import { getNewsArticle } from '../../utils/news-store'
+import { newsArticleToStoredPost } from '../../utils/rust-article'
 
 const ARTICLES_DIR = join(process.cwd(), 'server/data/articles')
 const NOTION_API = 'https://api.notion.com/v1'
@@ -84,6 +86,13 @@ function toResponse(post: {
 export default defineEventHandler(async (event: H3Event) => {
   const slug = getRouterParam(event, 'slug') ?? ''
   const config = useRuntimeConfig()
+
+  // Rust is opt-in during migration; incomplete records fall through to the existing path.
+  if (config.rustArticleReads) {
+    const rustArticle = await getNewsArticle(slug)
+    const rustPost = rustArticle ? newsArticleToStoredPost(rustArticle) : null
+    if (rustPost) return toResponse(rustPost)
+  }
 
   // Tier 1: Netlify Blob Storage
   const cached = await getCachedPost(slug)

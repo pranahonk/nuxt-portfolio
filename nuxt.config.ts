@@ -124,6 +124,7 @@ export default defineNuxtConfig({
     threadsRedirectUri: process.env.THREADS_REDIRECT_URI || 'https://www.pwijaya.com/api/threads/callback',
     rustDashboardStatusSecret: process.env.RUST_DASHBOARD_STATUS_SECRET,
     evidenceImageHosts: process.env.EVIDENCE_IMAGE_HOSTS || '',
+    rustArticleReads: process.env.RUST_ARTICLE_READS === 'true',
     public: {
       baseURL: process.env.BASE_URL,
       githubUsername: process.env.GITHUB_USERNAME,

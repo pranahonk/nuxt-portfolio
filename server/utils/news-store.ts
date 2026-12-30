@@ -15,6 +15,8 @@ export interface NewsArticle {
   tags: string[]
   thumbnail?: string
   slug: string
+  content_complete?: boolean
+  content_hash?: string
 }
 
 const STORE_NAME = 'news'
@@ -31,7 +33,11 @@ export async function upsertNewsArticles(articles: NewsArticle[]): Promise<numbe
   const current = await getNewsArticles()
   const byCanonicalUrl = new Map(current.map(article => [article.canonical_url, article]))
 
-  for (const article of articles) byCanonicalUrl.set(article.canonical_url, article)
+  for (const article of articles) {
+    const existing = byCanonicalUrl.get(article.canonical_url)
+    if (existing?.content_html && !article.content_html) continue
+    byCanonicalUrl.set(article.canonical_url, article)
+  }
 
   const next = [...byCanonicalUrl.values()].sort(
     (a, b) => Date.parse(b.published_at ?? b.fetched_at) - Date.parse(a.published_at ?? a.fetched_at)
