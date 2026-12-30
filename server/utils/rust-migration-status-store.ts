@@ -24,6 +24,7 @@ export interface MigrationActivity {
 }
 
 const store = () => getStore({ name: 'rust-migration-status', consistency: 'strong' })
+export const migrationStore = store
 
 export async function readMigrationStatuses(): Promise<MigrationHostStatus[]> {
   const current = await store().get('hosts', { type: 'json' }) as MigrationHostStatus[] | null
