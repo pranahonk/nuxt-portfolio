@@ -6,29 +6,14 @@ import { getCachedPost, setCachedPost } from '../../utils/post-store'
 import { fetchContentFromUrl } from '../../utils/content-fetcher'
 import { buildSafeSourceLink, getNotionCoverUrl, isSafeRemoteUrl, normalizeCachedRemoteHtml } from '../../utils/content-security'
 import { buildHashVerification } from '../../utils/article-blocks'
+import { getEvidenceImages, renderNotionBlocks, type NotionBlock, type EvidenceImage } from '../../utils/notion-blocks'
 import { getNewsArticle } from '../../utils/news-store'
 import { newsArticleToStoredPost } from '../../utils/rust-article'
 
+export { renderNotionBlocks } from '../../utils/notion-blocks'
+
 const ARTICLES_DIR = join(process.cwd(), 'server/data/articles')
 const NOTION_API = 'https://api.notion.com/v1'
-
-type NotionRichText = { plain_text?: string; href?: string | null; annotations?: { bold?: boolean; italic?: boolean; code?: boolean } }
-type NotionBlock = { type: string; [key: string]: unknown }
-
-function escapeHtml(value: string): string {
-  return value.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;')
-}
-
-function renderRichText(nodes: NotionRichText[] = []): string {
-  return nodes.map(node => {
-    let value = escapeHtml(node.plain_text ?? '')
-    if (node.annotations?.code) value = `<code>${value}</code>`
-    if (node.annotations?.bold) value = `<strong>${value}</strong>`
-    if (node.annotations?.italic) value = `<em>${value}</em>`
-    const href = node.href && /^https?:\/\//i.test(node.href) ? node.href : null
-    return href ? `<a href="${escapeHtml(href)}" target="_blank" rel="noopener noreferrer">${value}</a>` : value
-  }).join('')
-}
 
 async function fetchNotionBlocks(token: string, pageId: string): Promise<NotionBlock[]> {
   const blocks: NotionBlock[] = []
@@ -47,24 +32,11 @@ async function fetchNotionBlocks(token: string, pageId: string): Promise<NotionB
   return blocks
 }
 
-export function renderNotionBlocks(blocks: NotionBlock[]): string {
-  return blocks.map(block => {
-    const data = block[block.type] as { rich_text?: NotionRichText[] } | undefined
-    const text = renderRichText(data?.rich_text)
-    if (!text) return ''
-    if (block.type === 'heading_2') return `<h2>${text}</h2>`
-    if (block.type === 'heading_3') return `<h3>${text}</h3>`
-    if (block.type === 'bulleted_list_item') return `<ul><li>${text}</li></ul>`
-    if (block.type === 'numbered_list_item') return `<ol><li>${text}</li></ol>`
-    if (block.type === 'quote') return `<blockquote>${text}</blockquote>`
-    return block.type === 'paragraph' ? `<p>${text}</p>` : ''
-  }).join('\n')
-}
-
 function toResponse(post: {
   slug: string; title: string; content: string; thumbnail: string
   excerpt: string; created_at: string; tags: string[]
   content_hash?: string; computed_content_hash?: string
+  evidence_images?: EvidenceImage[]
 }) {
   const response: Record<string, unknown> = {
     slug: post.slug,
@@ -75,6 +47,7 @@ function toResponse(post: {
     updated_at: post.created_at,
     tags: post.tags,
     thumbnail: post.thumbnail ? [{ url: post.thumbnail }] : null,
+    evidence_images: post.evidence_images ?? [],
   }
   if (post.content_hash || post.computed_content_hash) {
     response.content_hash = post.content_hash ?? ''
@@ -203,15 +176,18 @@ export default defineEventHandler(async (event: H3Event) => {
   let thumbnail = getNotionCoverUrl(matchedPage)
   let excerpt = description
   let content = ''
+  let evidenceImages: EvidenceImage[] = []
 
-  if (sourceUrl && isSafeRemoteUrl(sourceUrl)) {
+  // Research articles own their commentary; attribution must not trigger legacy source import.
+  if (sourceUrl && isSafeRemoteUrl(sourceUrl) && !notionBlocks.some(block => block.type === 'image')) {
     const enriched = await fetchContentFromUrl(sourceUrl)
     if (!enriched) throw createError({ statusCode: 503, statusMessage: 'Could not fetch article content' })
     thumbnail ||= enriched.thumbnail || ''
     excerpt = enriched.excerpt || description
     content = buildSafeSourceLink(sourceUrl) + enriched.content
   } else {
-    content = renderNotionBlocks(notionBlocks)
+    content = renderNotionBlocks(notionBlocks, config.evidenceImageHosts)
+    evidenceImages = getEvidenceImages(notionBlocks, config.evidenceImageHosts)
   }
 
   if (!content) throw createError({ statusCode: 404, statusMessage: 'Post content not available yet' })
@@ -231,6 +207,7 @@ export default defineEventHandler(async (event: H3Event) => {
     created_at: createdAt, tags,
     content_hash: storedContentHash,
     computed_content_hash: computed_content_hash,
+    evidence_images: evidenceImages,
   }
   await setCachedPost(slug, stored)
   return toResponse(stored)

@@ -1,4 +1,5 @@
 import { getStore } from '@netlify/blobs'
+import type { EvidenceImage } from './notion-blocks'
 
 export interface StoredPost {
   slug: string
@@ -8,6 +9,9 @@ export interface StoredPost {
   excerpt: string
   created_at: string
   tags: string[]
+  content_hash?: string
+  computed_content_hash?: string
+  evidence_images?: EvidenceImage[]
 }
 
 function openStore() {
