@@ -13,10 +13,10 @@ const switchTheme = () => {
   <button
     type="button"
     aria-label="Toggle color mode"
-    class="h-10 w-10 sm:h-11 sm:w-11 rounded-full inline-flex items-center justify-center border border-line bg-surface text-ink-secondary hover:text-ink hover:border-line-strong hover:bg-surface-sunken active:scale-95 transition-all duration-200 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+    class="h-9 w-9 sm:h-10 sm:w-10 rounded-lg inline-flex items-center justify-center border border-line bg-surface text-ink-secondary hover:text-ink hover:border-line-strong hover:bg-surface-sunken active:scale-[0.97] transition-[color,background-color,border-color,transform] duration-150 ease-out cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
     @click="switchTheme"
   >
-    <IconSun class="h-[18px] w-[18px] block dark:hidden transition-transform duration-300" aria-hidden="true" />
-    <IconMoon class="h-[18px] w-[18px] hidden dark:block transition-transform duration-300" aria-hidden="true" />
+    <IconSun class="h-4 w-4 block dark:hidden" aria-hidden="true" />
+    <IconMoon class="h-4 w-4 hidden dark:block" aria-hidden="true" />
   </button>
 </template>

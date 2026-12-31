@@ -1,15 +1,14 @@
 <script setup lang="ts">
-import { animateSpring, usePrefersReducedMotion } from '~/composables/useMotion'
+import { usePrefersReducedMotion } from '~/composables/useMotion'
 
 const reducedMotion = usePrefersReducedMotion()
 const pullPx = ref(0)
 const isRefreshing = ref(false)
 const showDone = ref(false)
-const THRESHOLD = 74
+const THRESHOLD = 72
 
 let startY = 0
 let tracking = false
-let cancelSpring: (() => void) | null = null
 
 const progress = computed(() => Math.min(1, pullPx.value / THRESHOLD))
 const ringCircumference = 2 * Math.PI * 10
@@ -20,7 +19,6 @@ function onTouchStart(event: TouchEvent) {
   if (document.querySelector('[role="dialog"]')) return
   startY = event.touches[0].clientY
   tracking = true
-  cancelSpring?.()
 }
 
 function onTouchMove(event: TouchEvent) {
@@ -30,8 +28,7 @@ function onTouchMove(event: TouchEvent) {
     pullPx.value = 0
     return
   }
-  // Smooth logarithmic rubber-band damping
-  pullPx.value = Math.min(120, Math.pow(delta, 0.84) * 1.45)
+  pullPx.value = Math.min(112, Math.pow(delta, 0.84) * 1.4)
 }
 
 async function onTouchEnd() {
@@ -39,36 +36,20 @@ async function onTouchEnd() {
   tracking = false
   if (pullPx.value >= THRESHOLD && !reducedMotion.value) {
     isRefreshing.value = true
-    snapTo(62)
+    pullPx.value = 56
     try {
       await refreshNuxtData()
-      await new Promise(resolve => setTimeout(resolve, 420))
+      await new Promise(resolve => setTimeout(resolve, 360))
     } catch { /* ignore */ }
     isRefreshing.value = false
     showDone.value = true
     window.setTimeout(() => {
       showDone.value = false
-      snapTo(0)
-    }, 360)
+      pullPx.value = 0
+    }, 320)
   } else {
-    snapTo(0)
+    pullPx.value = 0
   }
-}
-
-function snapTo(target: number) {
-  cancelSpring?.()
-  if (reducedMotion.value) {
-    pullPx.value = target
-    return
-  }
-  cancelSpring = animateSpring({
-    from: pullPx.value,
-    to: target,
-    stiffness: 340,
-    damping: 30,
-    precision: 0.3,
-    onUpdate: (v) => { pullPx.value = Math.max(0, v) },
-  })
 }
 
 onMounted(() => {
@@ -79,7 +60,6 @@ onMounted(() => {
 })
 
 onBeforeUnmount(() => {
-  cancelSpring?.()
   if (!import.meta.client) return
   window.removeEventListener('touchstart', onTouchStart)
   window.removeEventListener('touchmove', onTouchMove)
@@ -90,45 +70,37 @@ onBeforeUnmount(() => {
 
 <template>
   <div class="relative">
-    <!-- Pull-to-refresh spring indicator -->
     <div
       v-if="pullPx > 4 || isRefreshing || showDone"
       aria-live="polite"
-      class="pointer-events-none fixed top-[68px] left-1/2 z-50 flex items-center justify-center h-11 w-11 rounded-full border border-line-strong/80 bg-surface/95 backdrop-blur-xl shadow-dock will-change-transform"
+      class="pointer-events-none fixed top-16 left-1/2 z-50 flex items-center justify-center h-10 w-10 rounded-full border border-line-strong bg-surface shadow-dock dark:shadow-none transition-[transform,opacity] duration-150 ease-out"
       :style="{
-        transform: `translate3d(-50%, ${Math.max(0, pullPx - 36)}px, 0) scale(${Math.min(1, 0.65 + progress * 0.35)})`,
+        transform: `translate3d(-50%, ${Math.max(0, pullPx - 32)}px, 0)`,
         opacity: Math.min(1, progress * 1.4),
       }"
     >
       <svg
         v-if="!showDone"
-        class="w-5 h-5"
-        :class="isRefreshing ? 'animate-spin text-accent' : 'text-accent'"
+        class="w-[18px] h-[18px] text-accent"
+        :class="isRefreshing ? 'animate-spin' : ''"
         viewBox="0 0 24 24"
         fill="none"
         aria-hidden="true"
       >
+        <circle cx="12" cy="12" r="10" stroke="currentColor" stroke-opacity="0.2" stroke-width="2" />
         <circle
           cx="12"
           cy="12"
           r="10"
           stroke="currentColor"
-          stroke-opacity="0.2"
-          stroke-width="2.5"
-        />
-        <circle
-          cx="12"
-          cy="12"
-          r="10"
-          stroke="currentColor"
-          stroke-width="2.5"
+          stroke-width="2"
           stroke-linecap="round"
           :stroke-dasharray="ringCircumference"
           :stroke-dashoffset="isRefreshing ? ringCircumference * 0.68 : dashOffset"
           transform="rotate(-90 12 12)"
         />
       </svg>
-      <svg v-else class="w-5 h-5 text-success" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <svg v-else class="w-[18px] h-[18px] text-success" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
         <polyline points="20 6 9 17 4 12" />
       </svg>
     </div>

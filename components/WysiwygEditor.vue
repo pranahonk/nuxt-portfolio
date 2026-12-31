@@ -1,108 +1,118 @@
 <template>
   <div class="wysiwyg-editor">
-    <div v-if="editor" class="border border-gray-300 dark:border-gray-600 rounded-lg overflow-hidden">
-      <!-- Toolbar -->
-      <div class="toolbar bg-gray-50 dark:bg-gray-800 border-b border-gray-300 dark:border-gray-600 p-3 flex flex-wrap gap-2">
+    <div v-if="editor" class="border border-line rounded-lg overflow-hidden bg-surface">
+      <div class="toolbar bg-surface-sunken border-b border-line p-2 flex flex-wrap gap-1">
         <button
+          type="button"
+          :class="{ 'bg-surface border-line-strong text-ink': editor.isActive('bold') }"
+          class="px-2.5 h-8 rounded-md text-xs font-medium border border-transparent text-ink-secondary hover:text-ink hover:bg-surface transition-colors duration-150 ease-out"
           @click="editor.chain().focus().toggleBold().run()"
-          :class="{ 'bg-gray-200 dark:bg-gray-600': editor.isActive('bold') }"
-          class="px-3 py-1 rounded text-sm hover:bg-gray-200 dark:hover:bg-gray-600 transition-colors"
         >
           Bold
         </button>
         <button
+          type="button"
+          :class="{ 'bg-surface border-line-strong text-ink': editor.isActive('italic') }"
+          class="px-2.5 h-8 rounded-md text-xs font-medium border border-transparent text-ink-secondary hover:text-ink hover:bg-surface transition-colors duration-150 ease-out"
           @click="editor.chain().focus().toggleItalic().run()"
-          :class="{ 'bg-gray-200 dark:bg-gray-600': editor.isActive('italic') }"
-          class="px-3 py-1 rounded text-sm hover:bg-gray-200 dark:hover:bg-gray-600 transition-colors"
         >
           Italic
         </button>
         <button
+          type="button"
+          :class="{ 'bg-surface border-line-strong text-ink': editor.isActive('strike') }"
+          class="px-2.5 h-8 rounded-md text-xs font-medium border border-transparent text-ink-secondary hover:text-ink hover:bg-surface transition-colors duration-150 ease-out"
           @click="editor.chain().focus().toggleStrike().run()"
-          :class="{ 'bg-gray-200 dark:bg-gray-600': editor.isActive('strike') }"
-          class="px-3 py-1 rounded text-sm hover:bg-gray-200 dark:hover:bg-gray-600 transition-colors"
         >
           Strike
         </button>
 
-        <div class="w-px bg-gray-300 dark:bg-gray-600 mx-1"></div>
+        <div class="w-px bg-line mx-1 my-1"></div>
 
         <button
+          type="button"
+          :class="{ 'bg-surface border-line-strong text-ink': editor.isActive('heading', { level: 1 }) }"
+          class="px-2.5 h-8 rounded-md text-xs font-medium border border-transparent text-ink-secondary hover:text-ink hover:bg-surface transition-colors duration-150 ease-out"
           @click="editor.chain().focus().toggleHeading({ level: 1 }).run()"
-          :class="{ 'bg-gray-200 dark:bg-gray-600': editor.isActive('heading', { level: 1 }) }"
-          class="px-3 py-1 rounded text-sm hover:bg-gray-200 dark:hover:bg-gray-600 transition-colors"
         >
           H1
         </button>
         <button
+          type="button"
+          :class="{ 'bg-surface border-line-strong text-ink': editor.isActive('heading', { level: 2 }) }"
+          class="px-2.5 h-8 rounded-md text-xs font-medium border border-transparent text-ink-secondary hover:text-ink hover:bg-surface transition-colors duration-150 ease-out"
           @click="editor.chain().focus().toggleHeading({ level: 2 }).run()"
-          :class="{ 'bg-gray-200 dark:bg-gray-600': editor.isActive('heading', { level: 2 }) }"
-          class="px-3 py-1 rounded text-sm hover:bg-gray-200 dark:hover:bg-gray-600 transition-colors"
         >
           H2
         </button>
         <button
+          type="button"
+          :class="{ 'bg-surface border-line-strong text-ink': editor.isActive('heading', { level: 3 }) }"
+          class="px-2.5 h-8 rounded-md text-xs font-medium border border-transparent text-ink-secondary hover:text-ink hover:bg-surface transition-colors duration-150 ease-out"
           @click="editor.chain().focus().toggleHeading({ level: 3 }).run()"
-          :class="{ 'bg-gray-200 dark:bg-gray-600': editor.isActive('heading', { level: 3 }) }"
-          class="px-3 py-1 rounded text-sm hover:bg-gray-200 dark:hover:bg-gray-600 transition-colors"
         >
           H3
         </button>
 
-        <div class="w-px bg-gray-300 dark:bg-gray-600 mx-1"></div>
+        <div class="w-px bg-line mx-1 my-1"></div>
 
         <button
+          type="button"
+          :class="{ 'bg-surface border-line-strong text-ink': editor.isActive('bulletList') }"
+          class="px-2.5 h-8 rounded-md text-xs font-medium border border-transparent text-ink-secondary hover:text-ink hover:bg-surface transition-colors duration-150 ease-out"
           @click="editor.chain().focus().toggleBulletList().run()"
-          :class="{ 'bg-gray-200 dark:bg-gray-600': editor.isActive('bulletList') }"
-          class="px-3 py-1 rounded text-sm hover:bg-gray-200 dark:hover:bg-gray-600 transition-colors"
         >
-          Bullet List
+          Bullets
         </button>
         <button
+          type="button"
+          :class="{ 'bg-surface border-line-strong text-ink': editor.isActive('orderedList') }"
+          class="px-2.5 h-8 rounded-md text-xs font-medium border border-transparent text-ink-secondary hover:text-ink hover:bg-surface transition-colors duration-150 ease-out"
           @click="editor.chain().focus().toggleOrderedList().run()"
-          :class="{ 'bg-gray-200 dark:bg-gray-600': editor.isActive('orderedList') }"
-          class="px-3 py-1 rounded text-sm hover:bg-gray-200 dark:hover:bg-gray-600 transition-colors"
         >
-          Ordered List
+          Numbered
         </button>
 
-        <div class="w-px bg-gray-300 dark:bg-gray-600 mx-1"></div>
+        <div class="w-px bg-line mx-1 my-1"></div>
 
         <button
+          type="button"
+          class="px-2.5 h-8 rounded-md text-xs font-medium border border-transparent text-ink-secondary hover:text-ink hover:bg-surface transition-colors duration-150 ease-out"
           @click="addLink"
-          class="px-3 py-1 rounded text-sm hover:bg-gray-200 dark:hover:bg-gray-600 transition-colors"
         >
           Link
         </button>
         <button
+          type="button"
+          class="px-2.5 h-8 rounded-md text-xs font-medium border border-transparent text-ink-secondary hover:text-ink hover:bg-surface transition-colors duration-150 ease-out"
           @click="addImage"
-          class="px-3 py-1 rounded text-sm hover:bg-gray-200 dark:hover:bg-gray-600 transition-colors"
         >
           Image
         </button>
 
-        <div class="w-px bg-gray-300 dark:bg-gray-600 mx-1"></div>
+        <div class="w-px bg-line mx-1 my-1"></div>
 
         <button
+          type="button"
+          :class="{ 'bg-surface border-line-strong text-ink': editor.isActive('codeBlock') }"
+          class="px-2.5 h-8 rounded-md text-xs font-medium border border-transparent text-ink-secondary hover:text-ink hover:bg-surface transition-colors duration-150 ease-out"
           @click="editor.chain().focus().toggleCodeBlock().run()"
-          :class="{ 'bg-gray-200 dark:bg-gray-600': editor.isActive('codeBlock') }"
-          class="px-3 py-1 rounded text-sm hover:bg-gray-200 dark:hover:bg-gray-600 transition-colors"
         >
-          Code Block
+          Code
         </button>
         <button
+          type="button"
+          :class="{ 'bg-surface border-line-strong text-ink': editor.isActive('blockquote') }"
+          class="px-2.5 h-8 rounded-md text-xs font-medium border border-transparent text-ink-secondary hover:text-ink hover:bg-surface transition-colors duration-150 ease-out"
           @click="editor.chain().focus().toggleBlockquote().run()"
-          :class="{ 'bg-gray-200 dark:bg-gray-600': editor.isActive('blockquote') }"
-          class="px-3 py-1 rounded text-sm hover:bg-gray-200 dark:hover:bg-gray-600 transition-colors"
         >
           Quote
         </button>
       </div>
 
-      <!-- Editor Content -->
       <div
-        class="prose prose-lg dark:prose-invert max-w-none p-4 min-h-[400px] focus:outline-none"
         ref="editorElement"
+        class="prose prose-base dark:prose-invert max-w-none p-4 min-h-[384px] focus:outline-none"
       ></div>
     </div>
   </div>
@@ -148,7 +158,7 @@ onMounted(() => {
     },
     editorProps: {
       attributes: {
-        class: 'prose prose-lg dark:prose-invert max-w-none focus:outline-none',
+        class: 'prose prose-base dark:prose-invert max-w-none focus:outline-none',
       },
     },
   })
@@ -180,48 +190,31 @@ const addImage = () => {
 </script>
 
 <style scoped>
-.toolbar button {
-  @apply text-gray-700 dark:text-gray-300;
-}
-
-.toolbar button:hover {
-  @apply text-gray-900 dark:text-gray-100;
-}
-
 :deep(.ProseMirror) {
   outline: none !important;
 }
-
 :deep(.ProseMirror h1) {
-  @apply text-3xl font-bold mb-4 text-gray-900 dark:text-gray-100;
+  @apply text-2xl font-medium mb-4 text-ink;
 }
-
 :deep(.ProseMirror h2) {
-  @apply text-2xl font-bold mb-3 text-gray-900 dark:text-gray-100;
+  @apply text-xl font-medium mb-3 text-ink;
 }
-
 :deep(.ProseMirror h3) {
-  @apply text-xl font-bold mb-2 text-gray-900 dark:text-gray-100;
+  @apply text-lg font-medium mb-2 text-ink;
 }
-
 :deep(.ProseMirror p) {
-  @apply mb-3 text-gray-800 dark:text-gray-200;
+  @apply mb-3 text-ink-secondary;
 }
-
 :deep(.ProseMirror ul), :deep(.ProseMirror ol) {
   @apply mb-3 pl-6;
 }
-
 :deep(.ProseMirror blockquote) {
-  @apply border-l-4 border-gray-300 dark:border-gray-600 pl-4 italic text-gray-700 dark:text-gray-300 mb-3;
+  @apply border-l-2 border-accent pl-4 text-ink-secondary mb-3;
 }
-
 :deep(.ProseMirror pre) {
-  @apply bg-gray-100 dark:bg-gray-800 p-4 rounded-lg mb-3 overflow-x-auto;
+  @apply bg-surface-sunken border border-line p-4 rounded-lg mb-3 overflow-x-auto;
 }
-
 :deep(.ProseMirror code) {
-  @apply bg-gray-100 dark:bg-gray-800 px-2 py-1 rounded text-sm;
+  @apply bg-surface-sunken px-1.5 py-0.5 rounded text-sm font-mono;
 }
 </style>
-

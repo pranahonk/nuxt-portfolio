@@ -7,10 +7,10 @@ const props = defineProps<{
 
 const errorTitle = computed(() => {
   switch (props.error?.statusCode) {
-    case 404: return 'Page Not Found'
-    case 403: return 'Access Denied'
-    case 500: return 'Server Error'
-    default: return 'Something Went Wrong'
+    case 404: return 'Page not found'
+    case 403: return 'Access denied'
+    case 500: return 'Server error'
+    default: return 'Something went wrong'
   }
 })
 
@@ -46,8 +46,8 @@ useHead({
 
     <main class="flex-1 flex items-center justify-center px-4 pb-24 sm:pb-0">
       <div class="max-w-lg w-full text-center py-12 ds-reveal">
-        <p class="type-eyebrow mb-3">Status {{ error?.statusCode || 500 }}</p>
-        <h1 class="text-7xl sm:text-9xl font-bold tracking-tight font-mono ds-accent-gradient-text mb-4 leading-none">
+        <p class="type-meta mb-2">Status {{ error?.statusCode || 500 }}</p>
+        <h1 class="text-6xl sm:text-8xl font-medium tracking-tight font-mono text-ink mb-4 leading-none tabular-nums">
           {{ error?.statusCode || 500 }}
         </h1>
         <h2 class="type-h1 mb-3">{{ errorTitle }}</h2>
@@ -55,10 +55,10 @@ useHead({
 
         <div class="flex flex-col sm:flex-row gap-3 justify-center">
           <button type="button" class="ds-btn-primary" @click="handleError">
-            Go Home
+            Go home
           </button>
           <button type="button" class="ds-btn-secondary" @click="goBack">
-            ← Go Back
+            Go back
           </button>
         </div>
       </div>

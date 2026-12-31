@@ -2,10 +2,10 @@
   <div class="min-h-screen flex items-center justify-center bg-canvas text-ink py-12 px-4 sm:px-6 lg:px-8">
     <div class="ds-card ds-reveal max-w-md w-full p-6 sm:p-8 space-y-6">
       <div class="text-center">
-        <p class="type-eyebrow mb-2">Admin</p>
-        <h1 class="type-h2">CMS Login</h1>
+        <p class="type-meta mb-2">Admin</p>
+        <h1 class="type-h2">CMS login</h1>
         <p class="type-meta mt-2">
-          Access your content management system
+          Access content management
         </p>
       </div>
       <form class="space-y-4" @submit.prevent="handleLogin">
@@ -18,12 +18,12 @@
             type="password"
             autocomplete="current-password"
             required
-            class="w-full h-11 px-3.5 rounded-xl border border-line-strong bg-surface-sunken/70 text-ink placeholder-ink-muted text-sm focus:outline-none focus:border-accent focus:ring-2 focus:ring-accent/20 transition-all"
-            placeholder="Enter CMS password"
+            class="w-full h-11 px-4 rounded-lg border border-line bg-surface-sunken text-ink placeholder-ink-muted text-sm focus:outline-none focus:border-accent focus:ring-1 focus:ring-accent transition-[border-color] duration-150 ease-out"
+            placeholder="Password"
           >
         </div>
 
-        <div v-if="error" class="rounded-xl border border-danger/30 bg-danger/10 text-danger px-3 py-2 text-xs font-mono text-center">
+        <div v-if="error" class="rounded-lg border border-danger/30 bg-danger/10 text-danger px-3 py-2 text-xs font-mono text-center">
           {{ error }}
         </div>
 
@@ -32,7 +32,7 @@
           :disabled="loading"
           class="ds-btn-primary w-full disabled:opacity-50 disabled:cursor-not-allowed"
         >
-          {{ loading ? 'Logging in...' : 'Sign in' }}
+          {{ loading ? 'Signing in...' : 'Sign in' }}
         </button>
       </form>
     </div>
@@ -76,7 +76,6 @@ const handleLogin = async () => {
   }
 }
 
-// Add robots meta tag to prevent indexing
 useHead({
   meta: [
     { name: 'robots', content: 'noindex, nofollow, noarchive, nosnippet' }

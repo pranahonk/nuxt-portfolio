@@ -2,104 +2,77 @@
 import avatar from '~/assets/image/avatar-transparent.png'
 
 const config = useRuntimeConfig()
+const rawBio = computed(() => config.public.devDescription || '')
+const displayBio = computed(() => {
+  const cleaned = rawBio.value
+    .replace(/\bJavascript\b/g, 'JavaScript')
+    .replace(/\ba passionate\s+/i, '')
+    .trim()
+  if (!cleaned) {
+    return 'Building web, mobile, and automation software from Indonesia.'
+  }
+  const capitalized = cleaned.charAt(0).toUpperCase() + cleaned.slice(1)
+  return capitalized.endsWith('.') ? capitalized : `${capitalized}.`
+})
 </script>
 
 <template>
-  <section class="pt-5 pb-8 sm:pt-16 sm:pb-16">
-    <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-12 items-center">
+  <section class="pt-8 pb-10 sm:pt-20 sm:pb-16">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-12 items-center">
       <!-- Copy Column -->
       <div class="lg:col-span-7 order-2 lg:order-1 text-center lg:text-left">
-        <div class="ds-reveal inline-flex mb-3 sm:mb-5" style="--stagger: 0ms">
-          <span class="ds-eyebrow-pill">
-            <span class="h-2 w-2 rounded-full bg-success" aria-hidden="true" />
-            Software Engineer · Indonesia
-          </span>
-        </div>
+        <p class="ds-reveal type-meta mb-3" style="--stagger: 0ms">
+          Indonesia · {{ (config.public.devRole || 'Full-stack engineer').trim() }}
+        </p>
 
-        <h1 class="ds-reveal type-display mb-2.5 sm:mb-4" style="--stagger: 50ms">
-          Hey, I’m
-          <span class="ds-accent-gradient-text">{{ config.public.devName || 'Prana Wijaya' }}</span>
+        <h1 class="ds-reveal type-display mb-3 sm:mb-4" style="--stagger: 40ms">
+          {{ config.public.devName || 'Prana Wijaya' }}
         </h1>
 
-        <p class="ds-reveal type-h2 text-ink-secondary font-medium mb-2.5 sm:mb-4" style="--stagger: 100ms">
-          {{ (config.public.devRole || 'Full-Stack Developer').trim() }}
+        <p class="ds-reveal type-lead max-w-xl mx-auto lg:mx-0 mb-5 sm:mb-6" style="--stagger: 80ms">
+          {{ displayBio }}
         </p>
 
-        <p class="ds-reveal type-lead max-w-xl mx-auto lg:mx-0 mb-4 sm:mb-7" style="--stagger: 145ms">
-          {{ config.public.devDescription || 'Building thoughtful web, mobile, and automation products with modern engineering craft.' }}
-        </p>
-
-        <!-- Rolling proof stats -->
-        <div class="ds-reveal flex flex-wrap items-center justify-center lg:justify-start gap-x-5 sm:gap-x-6 gap-y-1.5 mb-5 sm:mb-7 type-meta" style="--stagger: 170ms">
-          <span class="inline-flex items-baseline gap-1 text-ink">
-            <strong class="text-base font-bold font-mono"><PostsRollingNumber :value="6" suffix="+" :roll-on-mount="true" /></strong>
-            <span class="text-ink-muted">yrs shipping</span>
-          </span>
+        <div class="ds-reveal flex flex-wrap items-center justify-center lg:justify-start gap-x-4 gap-y-1 mb-6 type-meta" style="--stagger: 120ms">
+          <span class="text-ink font-medium"><PostsRollingNumber :value="6" suffix="+" /> <span class="text-ink-muted font-normal">years shipping</span></span>
           <span aria-hidden="true" class="text-line-strong">·</span>
-          <span class="inline-flex items-baseline gap-1 text-ink">
-            <strong class="text-base font-bold font-mono"><PostsRollingNumber :value="24" :roll-on-mount="true" /></strong>
-            <span class="text-ink-muted">projects built</span>
-          </span>
+          <span class="text-ink font-medium"><PostsRollingNumber :value="24" /> <span class="text-ink-muted font-normal">projects</span></span>
           <span aria-hidden="true" class="text-line-strong hidden sm:inline">·</span>
-          <span class="text-ink-muted hidden sm:inline">Web, Mobile &amp; AI</span>
+          <span class="text-ink-muted hidden sm:inline">Web, mobile, automation</span>
         </div>
 
-        <!-- Primary Thumb-Friendly CTAs (side-by-side on mobile to keep social row comfortably above bottom nav) -->
-        <div class="ds-reveal grid grid-cols-2 sm:flex sm:flex-row items-center justify-center lg:justify-start gap-2.5 sm:gap-3 mb-4 sm:mb-7" style="--stagger: 200ms">
-          <NuxtLink to="/projects" class="ds-btn-primary group px-3 sm:px-5 text-xs sm:text-sm whitespace-nowrap">
-            Explore projects
-            <svg class="w-4 h-4 ds-arrow-nudge shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <div class="ds-reveal grid grid-cols-2 sm:flex sm:flex-row items-center justify-center lg:justify-start gap-3 mb-5 sm:mb-6" style="--stagger: 160ms">
+          <NuxtLink to="/projects" class="ds-btn-primary group px-4 sm:px-5 text-sm whitespace-nowrap">
+            View projects
+            <svg class="w-4 h-4 ds-arrow-nudge shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="M7 17L17 7" />
               <path d="M7 7h10v10" />
             </svg>
           </NuxtLink>
 
-          <NuxtLink to="/posts" class="ds-btn-secondary px-3 sm:px-5 text-xs sm:text-sm whitespace-nowrap">
-            Read dispatches
+          <NuxtLink to="/posts" class="ds-btn-secondary px-4 sm:px-5 text-sm whitespace-nowrap">
+            Read posts
           </NuxtLink>
         </div>
 
-        <div class="ds-reveal flex justify-center lg:justify-start" style="--stagger: 240ms">
+        <div class="ds-reveal flex justify-center lg:justify-start" style="--stagger: 200ms">
           <Social />
         </div>
       </div>
 
-      <!-- Avatar Column (GSAP ScrollTrigger parallax target) -->
-      <div
-        data-gsap="hero-media"
-        class="lg:col-span-5 order-1 lg:order-2 flex justify-center lg:justify-end ds-reveal will-change-transform"
-        style="--stagger: 80ms"
-      >
-        <div class="relative group hero-float">
-          <div
-            class="absolute -inset-3 rounded-full bg-gradient-to-tr from-indigo-500/20 via-violet-500/15 to-sky-400/20 blur-xl opacity-80 group-hover:opacity-100 transition-opacity duration-500"
-            aria-hidden="true"
+      <!-- Avatar Column -->
+      <div class="lg:col-span-5 order-1 lg:order-2 flex justify-center lg:justify-end ds-reveal" style="--stagger: 60ms">
+        <div class="rounded-full p-1 bg-surface border border-line shadow-card dark:shadow-none">
+          <img
+            class="rounded-full h-28 w-28 sm:h-48 sm:w-48 lg:h-56 lg:w-56 object-cover"
+            :src="avatar"
+            :alt="config.public.devName || 'Prana Wijaya'"
+            width="224"
+            height="224"
+            loading="eager"
           />
-          <div class="relative rounded-full p-1.5 bg-surface border border-line shadow-card">
-            <img
-              class="rounded-full h-28 w-28 sm:h-48 sm:w-48 lg:h-60 lg:w-60 object-cover transition-transform duration-500 ease-spring group-hover:scale-[1.03]"
-              :src="avatar"
-              :alt="config.public.devName || 'Prana Wijaya'"
-              width="240"
-              height="240"
-              loading="eager"
-            />
-          </div>
         </div>
       </div>
     </div>
   </section>
 </template>
-
-<style scoped>
-.hero-float {
-  animation: hero-bob 6s ease-in-out infinite;
-}
-@keyframes hero-bob {
-  0%, 100% { transform: translateY(0px); }
-  50% { transform: translateY(-8px); }
-}
-@media (prefers-reduced-motion: reduce) {
-  .hero-float { animation: none; }
-}
-</style>

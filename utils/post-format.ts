@@ -35,10 +35,6 @@ const NAMED_ENTITIES: Record<string, string> = {
   middot: '·',
 }
 
-/**
- * Safely decodes common HTML entities into plain text for safe Vue interpolation.
- * Never used with v-html.
- */
 export function decodeHtmlEntities(input: string): string {
   if (!input || !input.includes('&')) return input || ''
   return input
@@ -85,8 +81,8 @@ export function parsePostMeta(post: PostSummary): ParsedPostMeta {
   const sourceLabel = isHackerNews
     ? 'Hacker News'
     : isDevTo
-      ? 'DEV Community'
-      : 'Dispatch'
+      ? 'DEV.to'
+      : 'Post'
 
   return {
     isHackerNews,
@@ -153,34 +149,13 @@ export function getCoverAccent(post: PostSummary): {
   label: string
 } {
   const tags = (post.tags || []).map(t => t.toLowerCase())
-  if (tags.includes('hacker-news')) {
-    return {
-      bgClass: 'from-amber-500/15 via-orange-500/5 to-slate-100 dark:from-amber-500/20 dark:via-orange-500/10 dark:to-slate-900',
-      glowColor: 'rgba(245, 158, 11, 0.22)',
-      badgeClass: 'bg-amber-500/15 text-amber-700 dark:text-amber-300 border-amber-500/25',
-      label: 'HN',
-    }
+  const neutral = {
+    bgClass: 'bg-surface-sunken',
+    glowColor: 'transparent',
+    badgeClass: 'bg-surface-sunken text-ink-secondary border-line',
   }
-  if (tags.includes('ai')) {
-    return {
-      bgClass: 'from-indigo-500/15 via-violet-500/10 to-slate-100 dark:from-indigo-500/20 dark:via-violet-500/10 dark:to-slate-900',
-      glowColor: 'rgba(99, 102, 241, 0.24)',
-      badgeClass: 'bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 border-indigo-500/25',
-      label: 'AI',
-    }
-  }
-  if (tags.includes('javascript') || tags.includes('typescript')) {
-    return {
-      bgClass: 'from-sky-500/15 via-cyan-500/10 to-slate-100 dark:from-sky-500/20 dark:via-cyan-500/10 dark:to-slate-900',
-      glowColor: 'rgba(14, 165, 233, 0.24)',
-      badgeClass: 'bg-sky-500/15 text-sky-700 dark:text-sky-300 border-sky-500/25',
-      label: 'JS',
-    }
-  }
-  return {
-    bgClass: 'from-emerald-500/15 via-teal-500/5 to-slate-100 dark:from-emerald-500/20 dark:via-teal-500/10 dark:to-slate-900',
-    glowColor: 'rgba(16, 185, 129, 0.22)',
-    badgeClass: 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/25',
-    label: 'LOG',
-  }
+  if (tags.includes('hacker-news')) return { ...neutral, label: 'HN' }
+  if (tags.includes('ai')) return { ...neutral, label: 'AI' }
+  if (tags.includes('javascript') || tags.includes('typescript')) return { ...neutral, label: 'JS' }
+  return { ...neutral, label: 'LOG' }
 }

@@ -9,9 +9,9 @@ import {
 useHead({
   title: 'Projects | Prana Wijaya',
   meta: [
-    { name: 'description', content: 'Explore my portfolio of projects, from web applications to mobile apps and automation tools.' },
+    { name: 'description', content: 'Portfolio of web applications, mobile apps, and automation tools built by Prana Wijaya.' },
     { property: 'og:title', content: 'Projects | Prana Wijaya' },
-    { property: 'og:description', content: 'Explore my portfolio of projects, from web applications to mobile apps and automation tools.' },
+    { property: 'og:description', content: 'Portfolio of web applications, mobile apps, and automation tools built by Prana Wijaya.' },
     { property: 'og:type', content: 'website' },
     { property: 'og:url', content: 'https://www.pwijaya.com/projects' },
   ],
@@ -44,7 +44,7 @@ const categories = computed(() => [
   { key: 'web', label: 'Web', count: portfolioProjects.filter(p => matchesCategory(p, 'web')).length },
   { key: 'backend', label: 'Backend', count: portfolioProjects.filter(p => matchesCategory(p, 'backend')).length },
   { key: 'mobile', label: 'Mobile', count: portfolioProjects.filter(p => matchesCategory(p, 'mobile')).length },
-  { key: 'open-source', label: 'Open Source', count: portfolioProjects.filter(p => matchesCategory(p, 'open-source')).length },
+  { key: 'open-source', label: 'Open source', count: portfolioProjects.filter(p => matchesCategory(p, 'open-source')).length },
 ].filter(c => c.count > 0 || c.key === 'all'))
 
 const filteredProjects = computed(() =>
@@ -71,7 +71,7 @@ function selectCategory(key: string) {
   const snap = captureFlipSnapshot(gridEl.value)
   activeCategory.value = key
   nextTick(() => {
-    playFlipLayout(gridEl.value, snap, { duration: 460, staggerMs: 18, reduced: reducedMotion.value })
+    playFlipLayout(gridEl.value, snap, { duration: 300, staggerMs: 16, reduced: reducedMotion.value })
     updatePill()
   })
 }
@@ -93,81 +93,70 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <div class="relative overflow-x-clip">
-    <div
-      class="pointer-events-none absolute -top-24 left-1/2 -translate-x-1/2 w-[900px] max-w-[140vw] h-[340px] rounded-full bg-gradient-to-b from-indigo-500/10 via-violet-500/5 to-transparent dark:from-indigo-500/15 dark:via-violet-500/5 blur-3xl -z-0"
-      aria-hidden="true"
-    />
+  <div class="ds-container py-8 sm:py-12">
+    <header class="max-w-3xl mb-8">
+      <p class="ds-reveal type-meta mb-2" style="--stagger: 0ms">
+        Selected work · <PostsRollingNumber :value="portfolioProjects.length" suffix=" shipped" />
+      </p>
+      <h1 class="ds-reveal type-h1 mb-2" style="--stagger: 40ms">
+        Projects
+      </h1>
+      <p class="ds-reveal type-lead" style="--stagger: 80ms">
+        Web applications, mobile apps, and internal tools built over the past six years
+      </p>
+    </header>
 
-    <div class="relative z-10 ds-container py-10 sm:py-16">
-      <!-- Page Header -->
-      <header class="max-w-3xl mb-8 sm:mb-10">
-        <div class="ds-reveal flex flex-wrap items-center gap-3 mb-3" style="--stagger: 0ms">
-          <span class="type-eyebrow">Selected Work</span>
-          <span class="type-meta">· <PostsRollingNumber :value="portfolioProjects.length" suffix=" shipped" :roll-on-mount="true" /></span>
-        </div>
-        <h1 class="ds-reveal type-display mb-4" style="--stagger: 50ms">
-          My <span class="ds-accent-gradient-text">Projects</span>
-        </h1>
-        <p class="ds-reveal type-lead" style="--stagger: 100ms">
-          Things I’ve built so far — hover any card for 3D depth, click to expand into a preview layer.
-        </p>
-      </header>
-
-      <!-- Sliding Spring Filter Strip (Scroll-snap on mobile) -->
-      <div class="ds-reveal mb-8 sticky top-14 sm:top-16 z-20 -mx-4 px-4 sm:mx-0 sm:px-0 py-2 bg-canvas/80 backdrop-blur-lg" style="--stagger: 140ms">
-        <div class="inline-flex max-w-full overflow-x-auto snap-x no-scrollbar p-1.5 rounded-2xl border border-line/90 bg-surface/85 backdrop-blur-xl shadow-sm">
-          <div ref="tabListEl" role="tablist" aria-label="Filter projects" class="relative inline-flex items-center gap-1 min-w-max">
-            <span
-              class="pill-spring pointer-events-none absolute top-0 bottom-0 left-0 rounded-xl bg-ink shadow-sm"
-              :style="pillStyle"
-              aria-hidden="true"
-            />
-            <button
-              v-for="cat in categories"
-              :key="cat.key"
-              type="button"
-              role="tab"
-              :data-cat="cat.key"
-              :aria-selected="activeCategory === cat.key"
-              :class="[
-                'relative z-10 snap-start inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-medium whitespace-nowrap transition-colors cursor-pointer',
-                activeCategory === cat.key
-                  ? ['text-canvas', pillStyle.opacity === 0 ? 'bg-ink' : '']
-                  : 'text-ink-secondary hover:text-ink',
-              ]"
-              @click="selectCategory(cat.key)"
-            >
-              <span>{{ cat.label }}</span>
-              <span class="font-mono text-[10px] opacity-70">
-                <PostsRollingNumber :value="cat.count" />
-              </span>
-            </button>
-          </div>
-        </div>
-      </div>
-
-      <!-- Floating 3D Grid with FLIP + Exit Transitions -->
-      <div ref="gridEl">
-        <TransitionGroup
-          tag="div"
-          name="proj-list"
-          :duration="{ enter: 360, leave: 180 }"
-          class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-7"
-        >
-          <ProjectsFloating3DCard
-            v-for="(project, index) in filteredProjects"
-            :key="project.slug || project.id"
-            :project="project"
-            :index="index"
-            :is-expanded="previewProject?.id === project.id"
-            @open-preview="handleOpenPreview"
+    <!-- Sticky filter strip cleanly below h-16 Header -->
+    <div class="mb-8 sticky top-16 z-20 -mx-4 px-4 sm:mx-0 sm:px-0 py-2 bg-canvas/95 backdrop-blur-sm">
+      <div class="inline-flex max-w-full overflow-x-auto snap-x no-scrollbar p-1 rounded-xl border border-line bg-surface-sunken">
+        <div ref="tabListEl" role="tablist" aria-label="Filter projects" class="relative inline-flex items-center gap-1 min-w-max">
+          <span
+            class="pill-ease pointer-events-none absolute top-0 bottom-0 left-0 rounded-lg bg-ink"
+            :style="pillStyle"
+            aria-hidden="true"
           />
-        </TransitionGroup>
+          <button
+            v-for="cat in categories"
+            :key="cat.key"
+            type="button"
+            role="tab"
+            :data-cat="cat.key"
+            :aria-selected="activeCategory === cat.key"
+            :class="[
+              'relative z-10 snap-start inline-flex items-center gap-1.5 px-3 h-8 rounded-lg text-xs font-medium whitespace-nowrap transition-colors duration-150 ease-out cursor-pointer',
+              activeCategory === cat.key
+                ? ['text-canvas', pillStyle.opacity === 0 ? 'bg-ink' : '']
+                : 'text-ink-secondary hover:text-ink',
+            ]"
+            @click="selectCategory(cat.key)"
+          >
+            <span>{{ cat.label }}</span>
+            <span class="font-mono text-[11px] opacity-75">
+              <PostsRollingNumber :value="cat.count" />
+            </span>
+          </button>
+        </div>
       </div>
     </div>
 
-    <!-- Shared-element Project Preview Growth Layer -->
+    <div ref="gridEl">
+      <TransitionGroup
+        tag="div"
+        name="proj-list"
+        :duration="{ enter: 240, leave: 150 }"
+        class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"
+      >
+        <ProjectsFloating3DCard
+          v-for="(project, index) in filteredProjects"
+          :key="project.slug || project.id"
+          :project="project"
+          :index="index"
+          :is-expanded="previewProject?.id === project.id"
+          @open-preview="handleOpenPreview"
+        />
+      </TransitionGroup>
+    </div>
+
     <ProjectsProjectPreviewLayer
       :project="previewProject"
       :source-rect="previewRect"
@@ -178,38 +167,33 @@ onBeforeUnmount(() => {
 </template>
 
 <style scoped>
-.pill-spring {
+.pill-ease {
   transition:
-    transform 380ms cubic-bezier(0.34, 1.32, 0.64, 1),
-    width 320ms cubic-bezier(0.22, 1, 0.36, 1),
-    opacity 180ms ease;
+    transform 240ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 160ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .proj-list-move {
-  transition: transform 420ms cubic-bezier(0.22, 1.12, 0.36, 1);
+  transition: transform 260ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 .proj-list-enter-active {
-  transition: opacity 320ms ease, transform 380ms cubic-bezier(0.22, 1.16, 0.36, 1);
+  transition: opacity 220ms cubic-bezier(0.22, 1, 0.36, 1), transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 .proj-list-leave-active {
-  animation: none !important;
-  transition: opacity 150ms ease, transform 170ms cubic-bezier(0.4, 0, 1, 1);
+  transition: opacity 140ms cubic-bezier(0.22, 1, 0.36, 1), transform 140ms cubic-bezier(0.22, 1, 0.36, 1);
   pointer-events: none;
 }
-.proj-list-enter-from {
-  opacity: 0;
-  transform: translateY(14px) scale(0.96);
-}
+.proj-list-enter-from,
 .proj-list-leave-to {
   opacity: 0;
-  transform: scale(0.92);
+  transform: translateY(6px);
 }
 
 .no-scrollbar::-webkit-scrollbar { display: none; }
 .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
 
 @media (prefers-reduced-motion: reduce) {
-  .pill-spring,
+  .pill-ease,
   .proj-list-move,
   .proj-list-enter-active,
   .proj-list-leave-active {

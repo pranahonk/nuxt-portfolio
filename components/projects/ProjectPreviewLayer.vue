@@ -36,8 +36,9 @@ const contentReady = ref(false)
 const progress = ref(0)
 const swipeY = ref(0)
 const isDragging = ref(false)
+const imgFailed = ref(false)
 
-let cancelSpring: (() => void) | null = null
+let cancelAnim: (() => void) | null = null
 let activeSlug = ''
 let sessionToken = 0
 let dragStartY = 0
@@ -45,35 +46,35 @@ let lastDragY = 0
 let lastDragTime = 0
 let dragVelocity = 0
 
-const originRect = ref({ left: 40, top: 60, width: 320, height: 260, radius: 20 })
+const originRect = ref({ left: 40, top: 60, width: 320, height: 260, radius: 12 })
 
 function computeTarget() {
-  if (!import.meta.client) return { left: 40, top: 32, width: 880, height: 700, radius: 28 }
+  if (!import.meta.client) return { left: 40, top: 32, width: 880, height: 700, radius: 16 }
   const vw = window.innerWidth
   const vh = window.innerHeight
-  if (vw < 640) return { left: 0, top: 14, width: vw, height: vh - 14, radius: 24 }
-  const width = Math.min(880, vw - 48)
-  const height = Math.min(vh - 48, 880)
-  return { left: (vw - width) / 2, top: (vh - height) / 2, width, height, radius: 28 }
+  if (vw < 640) return { left: 0, top: 16, width: vw, height: vh - 16, radius: 16 }
+  const width = Math.min(860, vw - 48)
+  const height = Math.min(vh - 48, 860)
+  return { left: (vw - width) / 2, top: (vh - height) / 2, width, height, radius: 16 }
 }
 
 const targetRect = ref(computeTarget())
 
 const layerStyle = computed(() => {
-  const t = Math.max(0, Math.min(1.05, progress.value))
+  const t = Math.max(0, Math.min(1, progress.value))
   const from = originRect.value
   const to = targetRect.value
   const left = from.left + (to.left - from.left) * t
   const top = from.top + (to.top - from.top) * t + swipeY.value
   const width = Math.max(120, from.width + (to.width - from.width) * t)
   const height = Math.max(120, from.height + (to.height - from.height) * t)
-  const radius = Math.max(0, from.radius + (to.radius - from.radius) * Math.min(1, t))
+  const radius = Math.max(0, from.radius + (to.radius - from.radius) * t)
   return {
     transform: `translate3d(${left}px, ${top}px, 0)`,
     width: `${width}px`,
     height: `${height}px`,
     borderRadius: `${radius}px`,
-    opacity: isClosing.value && reducedMotion.value ? 0 : Math.min(1, Math.max(0.18, t * 2.1 + 0.18)),
+    opacity: isClosing.value && reducedMotion.value ? 0 : Math.min(1, Math.max(0.25, t * 2 + 0.25)),
   }
 })
 
@@ -98,6 +99,7 @@ function lockScroll(lock: boolean) {
 function openLayer(project: ProjectItem, rect: DOMRect | null) {
   sessionToken += 1
   activeSlug = project.slug || project.id
+  imgFailed.value = false
   isClosing.value = false
   isVisible.value = true
   contentReady.value = false
@@ -106,11 +108,11 @@ function openLayer(project: ProjectItem, rect: DOMRect | null) {
 
   const src = rect ?? findLiveRect(activeSlug)
   originRect.value = src
-    ? { left: src.left, top: src.top, width: src.width, height: src.height, radius: 20 }
-    : { left: targetRect.value.left + 20, top: targetRect.value.top + 60, width: Math.max(240, targetRect.value.width - 40), height: 260, radius: 24 }
+    ? { left: src.left, top: src.top, width: src.width, height: src.height, radius: 12 }
+    : { left: targetRect.value.left + 20, top: targetRect.value.top + 48, width: Math.max(240, targetRect.value.width - 40), height: 260, radius: 16 }
 
   lockScroll(true)
-  cancelSpring?.()
+  cancelAnim?.()
   if (reducedMotion.value) {
     progress.value = 1
     contentReady.value = true
@@ -118,15 +120,13 @@ function openLayer(project: ProjectItem, rect: DOMRect | null) {
   }
   progress.value = 0
   nextTick(() => {
-    cancelSpring = animateSpring({
+    cancelAnim = animateSpring({
       from: 0,
       to: 1,
-      stiffness: 290,
-      damping: 27,
-      mass: 0.95,
+      duration: 280,
       onUpdate: (v) => {
         progress.value = v
-        if (v > 0.55 && !contentReady.value) contentReady.value = true
+        if (v > 0.5 && !contentReady.value) contentReady.value = true
       },
       onComplete: () => { contentReady.value = true },
     })
@@ -139,19 +139,17 @@ function requestClose() {
   isClosing.value = true
   contentReady.value = false
   const live = findLiveRect(activeSlug)
-  if (live) originRect.value = { left: live.left, top: live.top, width: live.width, height: live.height, radius: 20 }
-  cancelSpring?.()
+  if (live) originRect.value = { left: live.left, top: live.top, width: live.width, height: live.height, radius: 12 }
+  cancelAnim?.()
   if (reducedMotion.value) {
     finishClose(closingToken)
     return
   }
   swipeY.value = 0
-  cancelSpring = animateSpring({
+  cancelAnim = animateSpring({
     from: progress.value,
     to: 0,
-    stiffness: 380,
-    damping: 34,
-    mass: 0.85,
+    duration: 220,
     onUpdate: (v) => {
       if (closingToken !== sessionToken) return
       progress.value = v
@@ -172,7 +170,6 @@ function finishClose(token = sessionToken) {
   emit('closed')
 }
 
-// Swipe-to-dismiss on top bar / grab handle
 function onHandleDown(event: PointerEvent) {
   if (event.button !== 0 && event.pointerType === 'mouse') return
   isDragging.value = true
@@ -200,12 +197,11 @@ function onHandleUp() {
     requestClose()
   } else {
     const from = swipeY.value
-    cancelSpring?.()
-    cancelSpring = animateSpring({
+    cancelAnim?.()
+    cancelAnim = animateSpring({
       from,
       to: 0,
-      stiffness: 360,
-      damping: 30,
+      duration: 220,
       precision: 0.4,
       onUpdate: (v) => { swipeY.value = v },
     })
@@ -234,7 +230,7 @@ onMounted(() => {
 })
 
 onBeforeUnmount(() => {
-  cancelSpring?.()
+  cancelAnim?.()
   lockScroll(false)
   if (import.meta.client) {
     window.removeEventListener('keydown', handleKeydown, true)
@@ -253,36 +249,35 @@ onBeforeUnmount(() => {
       :aria-label="project.title"
     >
       <div
-        class="fixed inset-0 bg-slate-950/65 dark:bg-black/78 backdrop-blur-md"
+        class="fixed inset-0 bg-black/55 dark:bg-black/75"
         :style="{ opacity: backdropOpacity }"
         aria-hidden="true"
         @click="requestClose"
       />
 
       <div
-        class="fixed top-0 left-0 flex flex-col overflow-hidden border border-line-strong/80 bg-surface shadow-2xl shadow-black/45 will-change-transform pb-[env(safe-area-inset-bottom)]"
+        class="fixed top-0 left-0 flex flex-col overflow-hidden border border-line-strong bg-surface shadow-dock dark:shadow-none pb-[env(safe-area-inset-bottom)]"
         :style="layerStyle"
       >
-        <!-- Top drag/swipe-to-dismiss handle + actions -->
         <div
-          class="shrink-0 touch-none cursor-grab active:cursor-grabbing px-4 sm:px-6 pt-2.5 pb-3 border-b border-line/80 bg-surface/90 backdrop-blur-xl select-none"
+          class="shrink-0 touch-none cursor-grab active:cursor-grabbing px-4 sm:px-6 pt-3 pb-3 border-b border-line bg-surface select-none"
           @pointerdown="onHandleDown"
           @pointermove="onHandleMove"
           @pointerup="onHandleUp"
           @pointercancel="onHandleUp"
         >
-          <div class="sm:hidden mx-auto w-10 h-1 rounded-full bg-line-strong mb-2.5" aria-hidden="true" />
+          <div class="sm:hidden mx-auto w-10 h-1 rounded-full bg-line-strong mb-2" aria-hidden="true" />
           <div class="flex items-center justify-between gap-2">
-            <span class="type-eyebrow truncate">Project Preview</span>
-            <div class="flex items-center gap-1.5 shrink-0" @pointerdown.stop>
+            <span class="type-meta truncate">Project preview</span>
+            <div class="flex items-center gap-2 shrink-0" @pointerdown.stop>
               <NuxtLink
                 :to="`/projects/${project.slug || project.id}`"
-                class="h-8 px-2.5 rounded-lg border border-line text-xs font-mono font-medium text-ink hover:border-accent hover:text-accent inline-flex items-center gap-1 transition-colors"
+                class="h-8 px-3 rounded-lg border border-line text-xs font-medium text-ink hover:bg-surface-sunken inline-flex items-center gap-1 transition-colors duration-150 ease-out"
                 @click="lockScroll(false)"
               >
                 <span class="hidden sm:inline">Full case study</span>
                 <span class="sm:hidden">Open</span>
-                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                   <path d="M7 17L17 7" />
                   <path d="M7 7h10v10" />
                 </svg>
@@ -290,10 +285,10 @@ onBeforeUnmount(() => {
               <button
                 type="button"
                 aria-label="Close project preview"
-                class="h-8 w-8 rounded-lg bg-surface-sunken hover:bg-line text-ink inline-flex items-center justify-center transition-colors cursor-pointer"
+                class="h-8 w-8 rounded-lg bg-surface-sunken hover:bg-line text-ink inline-flex items-center justify-center transition-colors duration-150 ease-out cursor-pointer"
                 @click="requestClose"
               >
-                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                   <line x1="18" y1="6" x2="6" y2="18" />
                   <line x1="6" y1="6" x2="18" y2="18" />
                 </svg>
@@ -302,17 +297,20 @@ onBeforeUnmount(() => {
           </div>
         </div>
 
-        <!-- Scrollable body -->
         <div class="flex-1 overflow-y-auto overscroll-contain">
           <div class="relative aspect-[16/9] sm:aspect-[21/9] overflow-hidden bg-surface-sunken border-b border-line">
             <img
-              v-if="project.coverImage"
+              v-if="project.coverImage && !imgFailed"
               :src="project.coverImage"
               :alt="project.title"
-              class="w-full h-full object-cover"
+              class="w-full h-full object-cover object-top"
+              @error="imgFailed = true"
             />
-            <div :class="`absolute inset-0 bg-gradient-to-br ${project.gradient} opacity-35`" aria-hidden="true" />
-            <div class="absolute inset-0 bg-gradient-to-t from-slate-950/70 via-transparent to-transparent" aria-hidden="true" />
+            <div v-else class="w-full h-full flex items-center justify-center bg-surface-sunken">
+              <span class="font-mono text-2xl font-medium text-ink-muted">
+                {{ project.title.split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0]).join('').toUpperCase() }}
+              </span>
+            </div>
           </div>
 
           <div class="max-w-2xl mx-auto px-5 sm:px-8 py-6 sm:py-8">
@@ -323,43 +321,40 @@ onBeforeUnmount(() => {
               {{ project.title }}
             </h2>
 
-            <!-- Rolling metrics -->
             <div
-              :class="['stage-el flex flex-wrap gap-2.5 mb-5', contentReady ? 'is-ready' : '']"
-              style="--d: 50ms"
+              :class="['stage-el flex flex-wrap gap-2 mb-5', contentReady ? 'is-ready' : '']"
+              style="--d: 40ms"
             >
               <span class="ds-chip">
-                <PostsRollingNumber :value="project.techStack?.length || 0" suffix=" technologies" :roll-on-mount="true" />
+                <PostsRollingNumber :value="project.techStack?.length || 0" suffix=" technologies" />
               </span>
               <span v-if="project.features?.length" class="ds-chip">
-                <PostsRollingNumber :value="project.features.length" suffix=" key features" :roll-on-mount="true" />
+                <PostsRollingNumber :value="project.features.length" suffix=" key features" />
               </span>
               <span v-if="project.images?.length" class="ds-chip">
-                <PostsRollingNumber :value="project.images.length" suffix=" screenshots" :roll-on-mount="true" />
+                <PostsRollingNumber :value="project.images.length" suffix=" screenshots" />
               </span>
             </div>
 
             <p
               :class="['stage-el type-body mb-6', contentReady ? 'is-ready' : '']"
-              style="--d: 90ms"
+              style="--d: 80ms"
             >
               {{ project.fullDescription || project.description }}
             </p>
 
-            <!-- Tech Stack -->
             <div
-              :class="['stage-el flex flex-wrap gap-1.5 mb-7', contentReady ? 'is-ready' : '']"
-              style="--d: 130ms"
+              :class="['stage-el flex flex-wrap gap-1.5 mb-8', contentReady ? 'is-ready' : '']"
+              style="--d: 120ms"
             >
               <span v-for="tech in project.techStack" :key="tech" class="ds-chip">
                 {{ tech }}
               </span>
             </div>
 
-            <!-- Action CTAs -->
             <div
-              :class="['stage-el flex flex-col sm:flex-row gap-2.5 pt-5 border-t border-line', contentReady ? 'is-ready' : '']"
-              style="--d: 170ms"
+              :class="['stage-el flex flex-col sm:flex-row gap-3 pt-5 border-t border-line', contentReady ? 'is-ready' : '']"
+              style="--d: 160ms"
             >
               <a
                 v-if="project.liveUrl"
@@ -368,7 +363,7 @@ onBeforeUnmount(() => {
                 rel="noopener noreferrer"
                 class="ds-btn-primary flex-1"
               >
-                Live preview
+                <span>Live site</span>
                 <IconExternalLink class="w-4 h-4" />
               </a>
               <NuxtLink
@@ -376,7 +371,7 @@ onBeforeUnmount(() => {
                 class="ds-btn-secondary flex-1"
                 @click="lockScroll(false)"
               >
-                Full case study →
+                Full case study
               </NuxtLink>
             </div>
           </div>
@@ -389,8 +384,8 @@ onBeforeUnmount(() => {
 <style scoped>
 .stage-el {
   opacity: 0;
-  transform: translateY(12px);
-  transition: opacity 280ms ease, transform 360ms cubic-bezier(0.22, 1.15, 0.36, 1);
+  transform: translateY(8px);
+  transition: opacity 220ms cubic-bezier(0.22, 1, 0.36, 1), transform 260ms cubic-bezier(0.22, 1, 0.36, 1);
   transition-delay: var(--d, 0ms);
 }
 .stage-el.is-ready {

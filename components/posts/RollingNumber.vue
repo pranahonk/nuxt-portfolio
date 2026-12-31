@@ -11,75 +11,47 @@ const props = withDefaults(defineProps<{
 })
 
 const reducedMotion = usePrefersReducedMotion()
-const displayValue = ref<number>(props.value)
+const displayValue = ref<number>(Number.isFinite(props.value) ? Math.max(0, Math.round(props.value)) : 0)
+let rafId: number | null = null
 
-onMounted(() => {
-  if (props.rollOnMount && !reducedMotion.value && props.value > 0) {
-    // Brief reset to 0 on next frame for an odometer entrance roll
-    displayValue.value = 0
-    window.requestAnimationFrame(() => {
-      window.setTimeout(() => {
-        displayValue.value = props.value
-      }, 60)
-    })
+function tweenTo(target: number) {
+  const safeTarget = Number.isFinite(target) ? Math.max(0, Math.round(target)) : 0
+  if (rafId !== null && import.meta.client) {
+    window.cancelAnimationFrame(rafId)
+    rafId = null
   }
-})
+  if (!import.meta.client || reducedMotion.value || displayValue.value === safeTarget) {
+    displayValue.value = safeTarget
+    return
+  }
+  const from = displayValue.value
+  const start = performance.now()
+  const duration = 320
+  const tick = (now: number) => {
+    const t = Math.min(1, (now - start) / duration)
+    const eased = 1 - Math.pow(1 - t, 3)
+    displayValue.value = Math.round(from + (safeTarget - from) * eased)
+    if (t < 1) {
+      rafId = window.requestAnimationFrame(tick)
+    } else {
+      displayValue.value = safeTarget
+      rafId = null
+    }
+  }
+  rafId = window.requestAnimationFrame(tick)
+}
 
 watch(() => props.value, (next) => {
-  displayValue.value = next
+  tweenTo(next)
 })
 
-const chars = computed(() => {
-  const safe = Number.isFinite(displayValue.value) ? Math.max(0, Math.round(displayValue.value)) : 0
-  return String(safe).split('')
+onBeforeUnmount(() => {
+  if (rafId !== null && import.meta.client) {
+    window.cancelAnimationFrame(rafId)
+  }
 })
-
-const digits = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
 </script>
 
 <template>
-  <span class="rolling-number inline-flex items-baseline tabular-nums" :aria-label="`${prefix}${value}${suffix}`">
-    <span class="sr-only">{{ prefix }}{{ value }}{{ suffix }}</span>
-    <span v-if="prefix" class="whitespace-pre" aria-hidden="true">{{ prefix }}</span>
-    <span
-      v-for="(char, idx) in chars"
-      :key="`col-${chars.length - idx}`"
-      class="rolling-slot relative inline-flex overflow-hidden h-[1.15em] leading-[1.15em]"
-      aria-hidden="true"
-    >
-      <span
-        class="rolling-track flex flex-col will-change-transform"
-        :style="{
-          transform: `translate3d(0, -${Number(char) * 10}%, 0)`,
-          transitionDelay: reducedMotion ? '0ms' : `${Math.min(idx, 4) * 35}ms`,
-        }"
-      >
-        <span
-          v-for="d in digits"
-          :key="d"
-          class="h-[1.15em] leading-[1.15em] text-center block"
-        >
-          {{ d }}
-        </span>
-      </span>
-    </span>
-    <span v-if="suffix" class="whitespace-pre" aria-hidden="true">{{ suffix }}</span>
-  </span>
+  <span class="tabular-nums">{{ prefix }}{{ displayValue }}{{ suffix }}</span>
 </template>
-
-<style scoped>
-.rolling-slot {
-  display: inline-block;
-  vertical-align: -0.15em;
-}
-
-.rolling-track {
-  transition: transform 560ms cubic-bezier(0.22, 1.24, 0.36, 1);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .rolling-track {
-    transition: none;
-  }
-}
-</style>

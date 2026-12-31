@@ -1,16 +1,16 @@
 <template>
   <main class="ds-policy-doc ds-reveal">
     <div class="mb-6">
-      <NuxtLink to="/" class="ds-btn-ghost px-0 hover:px-2.5">
-        ← Back home
+      <NuxtLink to="/" class="ds-btn-ghost px-0 hover:px-3">
+        Back home
       </NuxtLink>
     </div>
     <article class="ds-card p-6 sm:p-10 text-ink-secondary">
       <h1>
         Privacy Policy — pwijaya Visual UI Publisher
       </h1>
-      <p class="mb-8 italic">Last updated: October 25, 2026</p>
-      <p class="mb-8 rounded-lg border-l-4 border-blue-500 bg-blue-50 p-4 dark:bg-blue-900/20">
+      <p class="type-meta mb-8">Last updated: October 25, 2026</p>
+      <p class="mb-8 rounded-lg border border-line border-l-2 border-l-accent bg-surface-sunken p-4">
         This owner-operated tool prepares original mobile interface concepts for Pinterest,
         sends drafts to Discord for review, and supports controlled publication. It is not
         a public service for connecting other people's accounts. Live publication remains
@@ -119,6 +119,6 @@ useHead({
 
 <style scoped>
 section { @apply mb-8 space-y-4; }
-h2 { @apply text-2xl font-semibold text-gray-900 dark:text-white; }
-a { @apply text-blue-700 underline dark:text-blue-300; }
+h2 { @apply text-xl font-medium text-ink; }
+a { @apply text-accent underline underline-offset-4; }
 </style>

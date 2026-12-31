@@ -1,32 +1,33 @@
 <template>
-  <div class="min-h-screen bg-gray-50 dark:bg-gray-900">
-    <!-- Navigation Header -->
-    <nav class="bg-white dark:bg-gray-800 shadow-sm border-b border-gray-200 dark:border-gray-700">
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div class="flex justify-between items-center h-16">
-          <div class="flex items-center space-x-4">
+  <div class="min-h-screen bg-canvas text-ink">
+    <nav class="sticky top-0 z-30 bg-canvas/95 backdrop-blur-sm border-b border-line">
+      <div class="ds-container">
+        <div class="flex flex-wrap justify-between items-center gap-3 py-3 sm:py-0 sm:h-16">
+          <div class="flex items-center gap-4">
             <NuxtLink
               to="/cms"
-              class="text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200"
+              class="ds-btn-ghost h-9 min-h-[36px] px-2 text-xs"
             >
-              ← Back to Articles
+              Back to articles
             </NuxtLink>
-            <h1 class="text-xl font-semibold text-gray-900 dark:text-white">
-              {{ isEditing ? 'Edit Article' : 'New Article' }}
+            <h1 class="text-base font-medium text-ink">
+              {{ isEditing ? 'Edit article' : 'New article' }}
             </h1>
           </div>
-          <div class="flex items-center space-x-3">
+          <div class="flex items-center gap-2">
             <button
-              @click="saveAsDraft"
+              type="button"
               :disabled="saving"
-              class="px-4 py-2 border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-300 rounded-md text-sm font-medium hover:bg-gray-50 dark:hover:bg-gray-700 disabled:opacity-50"
+              class="ds-btn-secondary h-9 min-h-[36px] px-4 text-xs disabled:opacity-50"
+              @click="saveAsDraft"
             >
-              {{ saving ? 'Saving...' : 'Save Draft' }}
+              {{ saving ? 'Saving...' : 'Save draft' }}
             </button>
             <button
-              @click="publishArticle"
+              type="button"
               :disabled="saving || !canPublish"
-              class="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-md text-sm font-medium disabled:opacity-50 disabled:cursor-not-allowed"
+              class="ds-btn-primary h-9 min-h-[36px] px-4 text-xs disabled:opacity-50 disabled:cursor-not-allowed"
+              @click="publishArticle"
             >
               {{ saving ? 'Publishing...' : (article.published ? 'Update' : 'Publish') }}
             </button>
@@ -35,93 +36,90 @@
       </div>
     </nav>
 
-    <!-- Main Content -->
-    <div class="max-w-4xl mx-auto py-6 px-4 sm:px-6 lg:px-8">
-      <div class="space-y-6">
-        <!-- Article Metadata -->
-        <div class="bg-white dark:bg-gray-800 shadow-sm rounded-lg p-6">
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <div>
-              <label for="title" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-                Title *
-              </label>
-              <input
-                id="title"
-                v-model="article.title"
-                type="text"
-                required
-                class="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
-                placeholder="Enter article title"
-              >
-            </div>
-            <div>
-              <label for="slug" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-                Slug *
-              </label>
-              <input
-                id="slug"
-                v-model="article.slug"
-                type="text"
-                required
-                class="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
-                placeholder="article-slug"
-              >
-            </div>
-            <div class="md:col-span-2">
-              <label for="excerpt" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-                Excerpt
-              </label>
-              <textarea
-                id="excerpt"
-                v-model="article.excerpt"
-                rows="3"
-                class="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
-                placeholder="Brief description of the article"
-              ></textarea>
-            </div>
-            <div>
-              <label for="featuredImage" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-                Featured Image URL
-              </label>
-              <input
-                id="featuredImage"
-                v-model="article.featuredImage"
-                type="url"
-                class="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
-                placeholder="https://example.com/image.jpg"
-              >
-            </div>
-            <div>
-              <label for="tags" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-                Tags (comma-separated)
-              </label>
-              <input
-                id="tags"
-                v-model="tagsInput"
-                type="text"
-                class="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
-                placeholder="javascript, vue, nuxt"
-              >
-            </div>
+    <div class="max-w-4xl mx-auto py-8 px-4 sm:px-6 lg:px-8 space-y-6">
+      <!-- Article Metadata -->
+      <div class="ds-card p-6">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+          <div>
+            <label for="title" class="block text-xs font-mono text-ink-muted mb-2">
+              Title *
+            </label>
+            <input
+              id="title"
+              v-model="article.title"
+              type="text"
+              required
+              class="w-full h-10 px-3 rounded-lg border border-line bg-surface-sunken text-ink placeholder-ink-muted text-sm focus:outline-none focus:border-accent focus:ring-1 focus:ring-accent transition-[border-color] duration-150 ease-out"
+              placeholder="Article title"
+            >
+          </div>
+          <div>
+            <label for="slug" class="block text-xs font-mono text-ink-muted mb-2">
+              Slug *
+            </label>
+            <input
+              id="slug"
+              v-model="article.slug"
+              type="text"
+              required
+              class="w-full h-10 px-3 rounded-lg border border-line bg-surface-sunken text-ink placeholder-ink-muted text-sm font-mono focus:outline-none focus:border-accent focus:ring-1 focus:ring-accent transition-[border-color] duration-150 ease-out"
+              placeholder="article-slug"
+            >
+          </div>
+          <div class="md:col-span-2">
+            <label for="excerpt" class="block text-xs font-mono text-ink-muted mb-2">
+              Excerpt
+            </label>
+            <textarea
+              id="excerpt"
+              v-model="article.excerpt"
+              rows="3"
+              class="w-full px-3 py-2 rounded-lg border border-line bg-surface-sunken text-ink placeholder-ink-muted text-sm focus:outline-none focus:border-accent focus:ring-1 focus:ring-accent transition-[border-color] duration-150 ease-out"
+              placeholder="Brief summary"
+            ></textarea>
+          </div>
+          <div>
+            <label for="featuredImage" class="block text-xs font-mono text-ink-muted mb-2">
+              Featured image URL
+            </label>
+            <input
+              id="featuredImage"
+              v-model="article.featuredImage"
+              type="url"
+              class="w-full h-10 px-3 rounded-lg border border-line bg-surface-sunken text-ink placeholder-ink-muted text-sm focus:outline-none focus:border-accent focus:ring-1 focus:ring-accent transition-[border-color] duration-150 ease-out"
+              placeholder="https://example.com/image.jpg"
+            >
+          </div>
+          <div>
+            <label for="tags" class="block text-xs font-mono text-ink-muted mb-2">
+              Tags (comma-separated)
+            </label>
+            <input
+              id="tags"
+              v-model="tagsInput"
+              type="text"
+              class="w-full h-10 px-3 rounded-lg border border-line bg-surface-sunken text-ink placeholder-ink-muted text-sm focus:outline-none focus:border-accent focus:ring-1 focus:ring-accent transition-[border-color] duration-150 ease-out"
+              placeholder="javascript, vue, nuxt"
+            >
           </div>
         </div>
+      </div>
 
-        <!-- Article Content -->
-        <div class="bg-white dark:bg-gray-800 shadow-sm rounded-lg p-6">
-          <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-4">
-            Content *
-          </label>
-          <WysiwygEditor v-model="article.content" />
-        </div>
+      <!-- Article Content -->
+      <div class="ds-card p-6">
+        <label class="block text-xs font-mono text-ink-muted mb-4">
+          Content *
+        </label>
+        <WysiwygEditor v-model="article.content" />
+      </div>
 
-        <!-- Article Preview -->
-        <div v-if="article.content" class="bg-white dark:bg-gray-800 shadow-sm rounded-lg p-6">
-          <h3 class="text-lg font-medium text-gray-900 dark:text-white mb-4">Preview</h3>
-          <div
-            class="prose prose-lg dark:prose-invert max-w-none"
-            v-html="article.content"
-          ></div>
-        </div>
+      <!-- Article Preview -->
+      <div v-if="article.content" class="ds-card p-6">
+        <h3 class="type-h3 mb-4">Preview</h3>
+        <div
+          class="prose prose-base dark:prose-invert max-w-none prose-a:text-accent"
+          v-html="article.content"
+        ></div>
       </div>
     </div>
   </div>
@@ -133,7 +131,6 @@ definePageMeta({
   layout: false
 })
 
-// Add robots meta tag
 useHead({
   meta: [
     { name: 'robots', content: 'noindex, nofollow, noarchive, nosnippet' }
@@ -156,7 +153,6 @@ const article = ref({
 const tagsInput = ref('')
 const saving = ref(false)
 
-// Load article if editing
 if (isEditing.value) {
   try {
     const { data } = await $fetch(`/api/cms/articles/${route.params.id}`)
@@ -168,14 +164,12 @@ if (isEditing.value) {
   }
 }
 
-// Auto-generate slug from title
 watch(() => article.value.title, (newTitle) => {
   if (!isEditing.value && newTitle && !article.value.slug) {
     article.value.slug = generateSlug(newTitle)
   }
 })
 
-// Update tags array when tags input changes
 watch(tagsInput, (newTags) => {
   article.value.tags = newTags
     .split(',')
@@ -224,13 +218,11 @@ const saveArticle = async (publish: boolean) => {
 
     article.value = savedArticle
 
-    // Redirect to edit page if this was a new article
     if (!isEditing.value) {
       await navigateTo(`/cms/articles/${savedArticle.id}`)
     }
 
-    // Show success message
-    alert(publish ? 'Article published successfully!' : 'Draft saved successfully!')
+    alert(publish ? 'Article published.' : 'Draft saved.')
   } catch (error: any) {
     console.error('Save failed:', error)
     alert(error.data?.message || 'Failed to save article')

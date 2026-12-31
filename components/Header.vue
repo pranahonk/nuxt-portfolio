@@ -2,7 +2,6 @@
 import avatarSrc from '~/assets/image/avatar-transparent.png'
 
 const route = useRoute()
-const isScrolled = ref(false)
 const scrollProgress = ref(0)
 
 const navItems = [
@@ -19,7 +18,6 @@ function isActive(to: string) {
 
 function handleScroll() {
   if (!import.meta.client) return
-  isScrolled.value = window.scrollY > 18
   const max = document.documentElement.scrollHeight - window.innerHeight
   scrollProgress.value = max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0
 }
@@ -35,60 +33,47 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <header
-    :class="[
-      'sticky top-0 z-40 w-full transition-all duration-300',
-      isScrolled
-        ? 'border-b border-line-strong/80 bg-canvas/90 backdrop-blur-2xl shadow-sm'
-        : 'border-b border-line/50 bg-canvas/70 backdrop-blur-xl',
-    ]"
-  >
-    <!-- Global Scroll Progress Hairline -->
+  <header class="sticky top-0 z-40 w-full h-16 border-b border-line bg-canvas/95 backdrop-blur-sm">
+    <!-- Flat scroll progress hairline -->
     <div
-      class="absolute top-0 left-0 right-0 h-[2px] pointer-events-none origin-left bg-gradient-to-r from-indigo-500 via-violet-500 to-emerald-400"
+      class="absolute top-0 left-0 right-0 h-0.5 pointer-events-none origin-left bg-accent"
       :style="{ transform: `scaleX(${scrollProgress})` }"
       aria-hidden="true"
     />
 
-    <div class="ds-container">
-      <nav
-        aria-label="Primary navigation"
-        :class="[
-          'flex items-center justify-between transition-all duration-300',
-          isScrolled ? 'h-14 sm:h-16' : 'h-16 sm:h-[72px]',
-        ]"
-      >
+    <div class="ds-container h-full">
+      <nav aria-label="Primary navigation" class="flex items-center justify-between h-full">
         <!-- Brand / Logo -->
         <NuxtLink
           to="/"
-          class="group inline-flex items-center gap-3 rounded-full pr-2 py-1 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+          class="inline-flex items-center gap-3 rounded-lg pr-2 py-1 transition-opacity duration-150 ease-out hover:opacity-80 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
           aria-label="Prana Wijaya Home"
         >
           <img
-            class="h-9 w-9 sm:h-10 sm:w-10 rounded-full object-cover ring-2 ring-line group-hover:ring-accent/50 transition-all duration-300 group-hover:scale-105"
+            class="h-8 w-8 rounded-full object-cover border border-line-strong"
             :src="avatarSrc"
             alt=""
-            width="40"
-            height="40"
+            width="32"
+            height="32"
           />
-          <span class="font-semibold text-sm sm:text-[15px] tracking-tight text-ink group-hover:text-accent transition-colors">
-            pwijaya<span class="text-ink-muted font-mono font-normal">.com</span>
+          <span class="font-medium text-base tracking-tight text-ink">
+            pwijaya<span class="text-ink-muted font-mono font-normal text-sm">.com</span>
           </span>
         </NuxtLink>
 
         <!-- Right Controls -->
-        <div class="flex items-center gap-2 sm:gap-3">
-          <div class="hidden sm:flex items-center gap-1 p-1 rounded-full border border-line/80 bg-surface/80 shadow-sm">
+        <div class="flex items-center gap-2 sm:gap-4">
+          <div class="hidden sm:flex items-center gap-1">
             <NuxtLink
               v-for="item in navItems"
               :key="item.to"
               :to="item.to"
               :aria-current="isActive(item.to) ? 'page' : undefined"
               :class="[
-                'relative px-4 py-1.5 rounded-full text-sm font-medium transition-all duration-200 active:scale-[0.96]',
+                'px-3 h-9 inline-flex items-center rounded-lg text-sm transition-colors duration-150 ease-out',
                 isActive(item.to)
-                  ? 'bg-ink text-canvas shadow-sm'
-                  : 'text-ink-secondary hover:text-ink hover:bg-surface-sunken/80',
+                  ? 'bg-surface-sunken text-ink font-medium border border-line'
+                  : 'text-ink-secondary hover:text-ink hover:bg-surface-sunken/70 border border-transparent',
               ]"
             >
               {{ item.label }}

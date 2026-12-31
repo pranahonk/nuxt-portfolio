@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { animateSpring, usePrefersReducedMotion } from '~/composables/useMotion'
+import { usePrefersReducedMotion } from '~/composables/useMotion'
 
 const props = withDefaults(defineProps<{
   modelValue: boolean
@@ -17,75 +17,55 @@ const emit = defineEmits<{
 
 const reducedMotion = usePrefersReducedMotion()
 const isVisible = ref(false)
-const translateY = ref(100) // percentage 0 (open) -> 100 (hidden)
+const isEntered = ref(false)
 const dragPx = ref(0)
 const isDragging = ref(false)
 
-let cancelSpring: (() => void) | null = null
 let startY = 0
 let lastY = 0
 let lastTime = 0
 let velocityY = 0
+let closeTimer: number | null = null
 
 function lockScroll(lock: boolean) {
   if (!import.meta.client) return
-  if (lock) {
-    document.body.style.overflow = 'hidden'
-  } else {
-    document.body.style.overflow = ''
-  }
+  document.body.style.overflow = lock ? 'hidden' : ''
 }
 
 function openSheet() {
+  if (closeTimer) {
+    window.clearTimeout(closeTimer)
+    closeTimer = null
+  }
   isVisible.value = true
   dragPx.value = 0
   lockScroll(true)
-  cancelSpring?.()
   if (reducedMotion.value) {
-    translateY.value = 0
+    isEntered.value = true
     return
   }
-  translateY.value = 100
+  isEntered.value = false
   nextTick(() => {
-    cancelSpring = animateSpring({
-      from: 100,
-      to: 0,
-      stiffness: 300,
-      damping: 29,
-      mass: 0.9,
-      precision: 0.2,
-      onUpdate: (v) => { translateY.value = v },
+    requestAnimationFrame(() => {
+      isEntered.value = true
     })
   })
 }
 
-function closeSheet(fromPx = dragPx.value) {
+function closeSheet() {
   if (!isVisible.value) return
-  cancelSpring?.()
+  isDragging.value = false
+  isEntered.value = false
   if (reducedMotion.value) {
     finishClose()
     return
   }
-  const sheetHeight = import.meta.client ? Math.min(window.innerHeight * 0.85, 620) : 480
-  const startPct = Math.min(100, (fromPx / Math.max(sheetHeight, 1)) * 100 + translateY.value)
-  cancelSpring = animateSpring({
-    from: startPct,
-    to: 105,
-    stiffness: 380,
-    damping: 36,
-    mass: 0.85,
-    precision: 0.5,
-    onUpdate: (v) => {
-      translateY.value = v
-      dragPx.value = 0
-    },
-    onComplete: () => finishClose(),
-  })
+  closeTimer = window.setTimeout(finishClose, 260)
 }
 
 function finishClose() {
   isVisible.value = false
-  translateY.value = 100
+  isEntered.value = false
   dragPx.value = 0
   isDragging.value = false
   lockScroll(false)
@@ -100,7 +80,6 @@ watch(() => props.modelValue, (open) => {
 
 function onPointerDown(event: PointerEvent) {
   if (event.button !== 0 && event.pointerType === 'mouse') return
-  cancelSpring?.()
   isDragging.value = true
   startY = event.clientY
   lastY = event.clientY
@@ -117,8 +96,7 @@ function onPointerMove(event: PointerEvent) {
   velocityY = (event.clientY - lastY) / dt
   lastY = event.clientY
   lastTime = now
-  // Rubber-band resistance when dragging upward past 0
-  dragPx.value = delta < 0 ? delta * 0.22 : delta
+  dragPx.value = delta < 0 ? delta * 0.2 : delta
 }
 
 function onPointerUp() {
@@ -126,22 +104,9 @@ function onPointerUp() {
   isDragging.value = false
   const shouldDismiss = dragPx.value > 110 || velocityY > 0.55
   if (shouldDismiss) {
-    closeSheet(dragPx.value)
+    closeSheet()
   } else {
-    const from = dragPx.value
-    cancelSpring?.()
-    if (reducedMotion.value) {
-      dragPx.value = 0
-      return
-    }
-    cancelSpring = animateSpring({
-      from,
-      to: 0,
-      stiffness: 360,
-      damping: 30,
-      precision: 0.4,
-      onUpdate: (v) => { dragPx.value = v },
-    })
+    dragPx.value = 0
   }
 }
 
@@ -152,18 +117,21 @@ function handleKeydown(event: KeyboardEvent) {
   }
 }
 
-const sheetStyle = computed(() => ({
-  transform: `translate3d(0, calc(${translateY.value}% + ${dragPx.value}px), 0)`,
-}))
+const sheetStyle = computed(() => {
+  if (!isEntered.value) {
+    return { transform: `translate3d(0, calc(100% + ${Math.max(0, dragPx.value)}px), 0)` }
+  }
+  return { transform: `translate3d(0, ${dragPx.value}px, 0)` }
+})
 
-const backdropOpacity = computed(() => {
-  const pct = Math.max(0, Math.min(1, 1 - translateY.value / 100 - Math.max(0, dragPx.value) / 520))
-  return pct
+const backdropStyle = computed(() => {
+  if (!isEntered.value) return { opacity: 0 }
+  return { opacity: Math.max(0, Math.min(1, 1 - Math.max(0, dragPx.value) / 480)) }
 })
 
 onMounted(() => window.addEventListener('keydown', handleKeydown))
 onBeforeUnmount(() => {
-  cancelSpring?.()
+  if (closeTimer) window.clearTimeout(closeTimer)
   lockScroll(false)
   if (import.meta.client) window.removeEventListener('keydown', handleKeydown)
 })
@@ -178,41 +146,41 @@ onBeforeUnmount(() => {
       aria-modal="true"
       :aria-label="title || 'Quick sheet'"
     >
-      <!-- Backdrop -->
       <div
-        class="fixed inset-0 bg-slate-950/60 dark:bg-black/75 backdrop-blur-sm"
-        :style="{ opacity: backdropOpacity }"
+        class="sheet-backdrop fixed inset-0 bg-black/50 dark:bg-black/70"
+        :style="backdropStyle"
         aria-hidden="true"
         @click="closeSheet()"
       />
 
-      <!-- Sheet Surface -->
       <div
-        class="relative z-10 w-full max-w-lg max-h-[85vh] flex flex-col rounded-t-3xl sm:rounded-3xl border border-line-strong/80 bg-surface shadow-2xl shadow-black/40 overflow-hidden will-change-transform pb-[env(safe-area-inset-bottom)]"
+        :class="[
+          'relative z-10 w-full max-w-lg max-h-[85vh] flex flex-col rounded-t-2xl sm:rounded-2xl border border-line-strong bg-surface shadow-dock dark:shadow-none overflow-hidden pb-[env(safe-area-inset-bottom)]',
+          !isDragging ? 'sheet-panel' : '',
+        ]"
         :style="sheetStyle"
       >
-        <!-- Drag / Swipe-to-dismiss handle bar -->
         <div
-          class="shrink-0 touch-none cursor-grab active:cursor-grabbing px-5 pt-3 pb-3 border-b border-line/70 select-none"
+          class="shrink-0 touch-none cursor-grab active:cursor-grabbing px-6 pt-3 pb-4 border-b border-line select-none"
           @pointerdown="onPointerDown"
           @pointermove="onPointerMove"
           @pointerup="onPointerUp"
           @pointercancel="onPointerUp"
         >
-          <div class="mx-auto w-10 h-1.5 rounded-full bg-line-strong mb-3" aria-hidden="true" />
+          <div class="mx-auto w-10 h-1 rounded-full bg-line-strong mb-3" aria-hidden="true" />
           <div class="flex items-start justify-between gap-3">
             <div class="min-w-0">
               <h2 v-if="title" class="type-h3 text-ink truncate">{{ title }}</h2>
-              <p v-if="subtitle" class="type-meta mt-0.5 truncate">{{ subtitle }}</p>
+              <p v-if="subtitle" class="type-meta mt-1 truncate">{{ subtitle }}</p>
             </div>
             <button
               type="button"
               aria-label="Close sheet"
-              class="h-8 w-8 rounded-lg inline-flex items-center justify-center bg-surface-sunken text-ink-secondary hover:text-ink transition-colors shrink-0 cursor-pointer"
+              class="h-8 w-8 rounded-lg inline-flex items-center justify-center bg-surface-sunken text-ink-secondary hover:text-ink transition-colors duration-150 ease-out shrink-0 cursor-pointer"
               @pointerdown.stop
               @click="closeSheet()"
             >
-              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <line x1="18" y1="6" x2="6" y2="18" />
                 <line x1="6" y1="6" x2="18" y2="18" />
               </svg>
@@ -220,11 +188,25 @@ onBeforeUnmount(() => {
           </div>
         </div>
 
-        <!-- Body Slot -->
-        <div class="flex-1 overflow-y-auto overscroll-contain p-5">
+        <div class="flex-1 overflow-y-auto overscroll-contain p-6">
           <slot :close="() => closeSheet()" />
         </div>
       </div>
     </div>
   </Teleport>
 </template>
+
+<style scoped>
+.sheet-backdrop {
+  transition: opacity 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.sheet-panel {
+  transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+@media (prefers-reduced-motion: reduce) {
+  .sheet-backdrop,
+  .sheet-panel {
+    transition: none;
+  }
+}
+</style>

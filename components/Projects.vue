@@ -2,7 +2,8 @@
 import type { ProjectItem } from '~/components/projects/ProjectPreviewLayer.vue'
 
 const { getPortfolioProjects } = await import('~/server/data/portfolioData')
-const portfolioProjects: ProjectItem[] = getPortfolioProjects() as ProjectItem[]
+const allProjects: ProjectItem[] = getPortfolioProjects() as ProjectItem[]
+const featuredProjects = allProjects.slice(0, 6)
 
 const previewProject = ref<ProjectItem | null>(null)
 const previewRect = ref<DOMRect | null>(null)
@@ -14,38 +15,30 @@ function handleOpenPreview(payload: { project: ProjectItem; rect: DOMRect | null
 </script>
 
 <template>
-  <section id="projects" class="ds-section">
-    <!-- Section Header -->
-    <div data-gsap="section-head" class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
+  <section id="projects" class="ds-section border-t border-line">
+    <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
       <div>
-        <div class="flex items-center gap-2.5 mb-2">
-          <span class="type-eyebrow">Selected Work</span>
-          <span class="type-meta">· <PostsRollingNumber :value="portfolioProjects.length" suffix=" built" :roll-on-mount="true" /></span>
-        </div>
+        <p class="type-meta mb-1">
+          Selected work · <PostsRollingNumber :value="allProjects.length" suffix=" total" />
+        </p>
         <h2 class="type-h2">Projects</h2>
-        <p class="type-lead mt-1.5">Things I’ve built so far — hover to tilt in 3D, click to expand.</p>
-        <p class="text-xs font-mono text-ink-muted mt-1 md:hidden">Swipe horizontally →</p>
+        <p class="type-body mt-1">Web, mobile, and enterprise systems built over the years.</p>
       </div>
 
       <NuxtLink to="/projects" class="ds-btn-ghost group self-start sm:self-auto px-0 sm:px-3">
-        <span>View all projects</span>
-        <svg class="w-4 h-4 ds-arrow-nudge" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <span>View all {{ allProjects.length }} projects</span>
+        <svg class="w-4 h-4 ds-arrow-nudge" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path d="M7 17L17 7" />
           <path d="M7 7h10v10" />
         </svg>
       </NuxtLink>
     </div>
 
-    <!-- Scroll-snap Carousel on Mobile -> Floating 3D Grid on Desktop -->
-    <div
-      data-gsap="stagger-grid"
-      class="flex overflow-x-auto snap-x snap-mandatory gap-5 -mx-4 px-4 pt-3 pb-6 md:grid md:grid-cols-2 lg:grid-cols-3 md:gap-7 md:overflow-visible md:mx-0 md:px-0 md:pt-2 md:pb-2 no-scrollbar"
-    >
+    <div class="flex overflow-x-auto snap-x snap-mandatory gap-4 -mx-4 px-4 pb-3 md:grid md:grid-cols-2 lg:grid-cols-3 md:gap-6 md:overflow-visible md:mx-0 md:px-0 md:pb-0 no-scrollbar">
       <div
-        v-for="(project, index) in portfolioProjects"
+        v-for="(project, index) in featuredProjects"
         :key="project.slug || project.id"
-        data-gsap="stagger-card"
-        class="w-[84vw] max-w-[340px] shrink-0 snap-center md:w-auto md:max-w-none"
+        class="w-[84vw] max-w-[336px] shrink-0 snap-center md:w-auto md:max-w-none"
       >
         <ProjectsFloating3DCard
           :project="project"
@@ -56,7 +49,6 @@ function handleOpenPreview(payload: { project: ProjectItem; rect: DOMRect | null
       </div>
     </div>
 
-    <!-- Shared-element Project Preview Growth Layer -->
     <ProjectsProjectPreviewLayer
       :project="previewProject"
       :source-rect="previewRect"

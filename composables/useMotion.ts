@@ -1,15 +1,15 @@
+const SINGLE_EASE = 'cubic-bezier(0.22, 1, 0.36, 1)'
+
 export const MOTION_CURVES = {
-  spring: 'cubic-bezier(0.34, 1.36, 0.64, 1)',
-  springSoft: 'cubic-bezier(0.22, 1.12, 0.36, 1)',
-  layout: 'cubic-bezier(0.22, 1, 0.36, 1)',
-  morph: 'cubic-bezier(0.2, 0.9, 0.25, 1)',
-  exit: 'cubic-bezier(0.4, 0, 1, 1)',
+  spring: SINGLE_EASE,
+  springSoft: SINGLE_EASE,
+  layout: SINGLE_EASE,
+  morph: SINGLE_EASE,
+  exit: SINGLE_EASE,
 } as const
 
 /**
  * SSR-safe reactive preference for prefers-reduced-motion.
- * Defaults to false during SSR so initial markup matches normal motion,
- * then immediately syncs to the user's OS setting on client mount.
  */
 export function usePrefersReducedMotion() {
   const reduced = useState<boolean>('pwijaya-reduced-motion', () => false)
@@ -44,6 +44,7 @@ export function usePrefersReducedMotion() {
 export interface SpringOptions {
   from: number
   to: number
+  duration?: number
   stiffness?: number
   damping?: number
   mass?: number
@@ -53,17 +54,19 @@ export interface SpringOptions {
   reduced?: boolean
 }
 
+function easeOutQuint(t: number): number {
+  return 1 - Math.pow(1 - t, 3)
+}
+
 /**
- * Lightweight zero-dependency damped harmonic oscillator.
- * Returns a cancel function.
+ * Calmed tween helper using a single ease-out curve (no overshoot bounce).
+ * Signature kept compatible with existing callers.
  */
 export function animateSpring(options: SpringOptions): () => void {
   const {
     from,
     to,
-    stiffness = 280,
-    damping = 26,
-    mass = 1,
+    duration = 280,
     precision = 0.002,
     onUpdate,
     onComplete,
@@ -76,32 +79,21 @@ export function animateSpring(options: SpringOptions): () => void {
     return () => {}
   }
 
-  let position = from
-  let velocity = 0
-  let lastTime = performance.now()
   let rafId: number | null = null
   let cancelled = false
+  const start = performance.now()
 
   const step = (now: number) => {
     if (cancelled) return
-    const dt = Math.min((now - lastTime) / 1000, 0.064)
-    lastTime = now
-
-    const displacement = position - to
-    const springForce = -stiffness * displacement
-    const dampingForce = -damping * velocity
-    const acceleration = (springForce + dampingForce) / mass
-
-    velocity += acceleration * dt
-    position += velocity * dt
-
-    if (Math.abs(position - to) < precision && Math.abs(velocity) < precision) {
+    const elapsed = now - start
+    const progress = Math.min(1, elapsed / duration)
+    const value = from + (to - from) * easeOutQuint(progress)
+    onUpdate(value)
+    if (progress >= 1) {
       onUpdate(to)
       onComplete?.()
       return
     }
-
-    onUpdate(position)
     rafId = window.requestAnimationFrame(step)
   }
 
@@ -133,7 +125,7 @@ export function captureFlipSnapshot(container: HTMLElement | null, selector = '[
 }
 
 /**
- * Plays a GPU-composited FLIP layout animation from snapshot rects to live rects.
+ * Plays a GPU-composited FLIP layout animation using the single easing curve.
  */
 export function playFlipLayout(
   container: HTMLElement | null,
@@ -148,9 +140,9 @@ export function playFlipLayout(
 ) {
   if (!import.meta.client || !container || options.reduced || snapshot.rects.size === 0) return
   const {
-    duration = 460,
-    easing = MOTION_CURVES.springSoft,
-    staggerMs = 18,
+    duration = 320,
+    easing = SINGLE_EASE,
+    staggerMs = 20,
     selector = '[data-flip-id]',
   } = options
 
@@ -171,10 +163,9 @@ export function playFlipLayout(
     const moved = Math.abs(dx) > 1 || Math.abs(dy) > 1 || Math.abs(sx - 1) > 0.02 || Math.abs(sy - 1) > 0.02
     if (!moved) return
 
-    const delay = Math.min(movedIndex * staggerMs, 140)
+    const delay = Math.min(movedIndex * staggerMs, 100)
     movedIndex += 1
 
-    // Cancel any existing FLIP animation on this node
     node.getAnimations?.().forEach((anim) => {
       if ((anim as Animation & { id?: string }).id === 'flip-layout') anim.cancel()
     })
