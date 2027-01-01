@@ -36,21 +36,31 @@ jobs:
 
       - name: Trigger news sync
         run: |
-          STATUS=$(curl -s -o /tmp/resp.json -w "%{http_code}" \
-            --max-time 30 \
-            -X POST \
-            -H "Authorization: Bearer ${{ secrets.CRON_SECRET }}" \
-            -H "Content-Type: application/json" \
-            "https://www.pwijaya.com/api/news/sync")
+          for attempt in 1 2 3; do
+            STATUS=$(curl -s -o /tmp/resp.json -w "%{http_code}" \
+              --max-time 30 \
+              -X POST \
+              -H "Authorization: Bearer ${{ secrets.CRON_SECRET }}" \
+              -H "Content-Type: application/json" \
+              "https://www.pwijaya.com/api/news/sync")
 
-          echo "HTTP Status: $STATUS"
-          echo "Response:"
-          cat /tmp/resp.json
+            echo "HTTP Status: $STATUS (attempt $attempt/3)"
+            echo "Response:"
+            cat /tmp/resp.json
 
-          if [ "$STATUS" != "200" ]; then
+            if [ "$STATUS" = "200" ]; then
+              break
+            fi
+
+            if [ "$attempt" -lt 3 ] && [[ "$STATUS" =~ ^(500|502|503)$ ]]; then
+              echo "Transient sync failure; retrying in 10 seconds"
+              sleep 10
+              continue
+            fi
+
             echo "Sync failed with HTTP $STATUS"
             exit 1
-          fi
+          done
 
       - name: Enrich cached post content
         run: |
